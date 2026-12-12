@@ -5394,6 +5394,31 @@
 body.layout-nova .overlay{ backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
 body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-filter:none; }
 .nav-item, .btn, .key, .tier-card, .shop-item{ transition: transform .12s ease, opacity .2s ease, background .2s ease; }
+
+    [data-gate-hidden]{ display:none !important; }
+    #screen-advent{ padding:0 0 calc(env(safe-area-inset-bottom,0px) + 130px); background:radial-gradient(120% 40% at 50% 0%, #7a1d1d, transparent 70%), #1a0d0b; }
+    .ad-wrap{ position:relative; padding:0 14px 10px; text-align:center; }
+    .ad-lights{ height:30px; margin:0 -14px 2px; background:radial-gradient(circle 4px at 20px 15px, #fbbf24 0 3px, transparent 4px) 0 0/40px 30px repeat-x, radial-gradient(circle 4px at 40px 15px, #fb923c 0 3px, transparent 4px) 0 0/40px 30px repeat-x; border-bottom:2px solid rgba(40,74,52,.7); }
+    .ad-title{ margin:6px 0 2px; font-size:40px; line-height:1.1; }
+    .ad-sub{ font-size:13.5px; font-weight:700; opacity:.85; margin-bottom:14px; }
+    .ad-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+    .ad-stats div{ padding:10px 4px; border-radius:16px; border:1px solid rgba(255,140,100,.3); background:rgba(80,20,15,.55); }
+    .ad-stats b{ display:block; font-size:22px; color:#fcd48a; } .ad-stats small{ font-size:11px; font-weight:700; opacity:.8; }
+    .ad-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .ad-d{ position:relative; aspect-ratio:1; border:0; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; font:700 26px 'Mountains of Christmas','Baloo 2',cursive; color:#fff; text-shadow:0 2px 4px rgba(0,0,0,.5); background-color:var(--c); cursor:pointer; }
+    .ad-p{ background-image:radial-gradient(rgba(255,255,255,.32) 1.6px, transparent 1.8px); background-size:12px 12px; }
+    .ad-s{ background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.14) 0 6px, transparent 6px 12px); }
+    .ad-light{ color:#8a2b22; text-shadow:none; }
+    .ad-d:not(.ad-ready):not(.ad-open){ opacity:.72; }
+    .ad-ready{ box-shadow:0 0 0 2px #fcd48a, 0 0 16px rgba(252,212,138,.55); }
+    .ad-lock{ position:absolute; top:6px; right:7px; font-size:12px; font-style:normal; opacity:.8; }
+    .ad-open{ background:#2a1a12; border:1px solid rgba(255,200,120,.3); cursor:default; } .ad-open span{ font-size:30px; } .ad-open b{ font:800 12px 'Plus Jakarta Sans',sans-serif; color:#fcd48a; }
+    .ad-gift{ grid-column:2 / 4; grid-row:3 / 5; position:relative; border:0; border-radius:16px; color:#5a3b1a; background:radial-gradient(rgba(255,255,255,.3) 1.6px, transparent 1.8px) 0 0/12px 12px, #d9a93a; overflow:hidden; cursor:pointer; }
+    .ad-gift::before{ content:""; position:absolute; left:42%; right:42%; top:0; bottom:0; background:#f1d58a; } .ad-gift::after{ content:""; position:absolute; top:42%; bottom:42%; left:0; right:0; background:#f1d58a; }
+    .ad-bow{ position:absolute; top:-2px; left:50%; transform:translateX(-50%); font-size:48px; z-index:2; }
+    .ad-num{ position:absolute; z-index:2; left:50%; top:50%; transform:translate(-50%,-50%); width:76px; height:76px; border-radius:18px; background:#6b3a22; color:#fff; font:700 38px 'Mountains of Christmas','Baloo 2',cursive; display:grid; place-items:center; }
+    .ad-gopen{ display:flex; flex-direction:column; align-items:center; justify-content:center; background:#2a1a12; border:1px solid rgba(255,200,120,.3); } .ad-gopen span{ font-size:54px; } .ad-gopen b{ color:#fcd48a; }
+    .ad-how{ margin-top:16px; padding:14px; border-radius:18px; text-align:left; border:1px solid rgba(255,200,120,.25); background:rgba(40,20,15,.7); } .ad-how b{ color:#fcd48a; } .ad-how p{ margin:8px 0 0; font-size:13.5px; line-height:1.4; }
 </style>
 </head>
 <body>
@@ -6141,7 +6166,8 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   </section>
 
   <!-- ============ TRENDS (NEU) ============ -->
-  <section class="screen" id="screen-trends">
+  <section class="screen" id="screen-advent"><div id="adventRoot"></div></section>
+<section class="screen" id="screen-trends">
     <div class="tm-switch beta-lessons-only"><button id="tmSwitchMissions2">🎯 Missionen</button><button id="tmSwitchTrends2" class="on">📈 Trends</button></div>
     <div id="lxTrends" class="lx-trends"></div>
     <div class="nova-screen layout-nova-only" id="novaTrends"></div>
@@ -7178,6 +7204,11 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       <span class="icon-wrap"><span class="icon">📚</span></span>
       <span class="label">Lektionen</span>
     </button>
+    <button class="nav-item" id="navAdvent" style="display:none;">
+      <svg class="nova-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/></svg>
+      <span class="icon">🎄</span>
+      <span class="label">Advent</span>
+    </button>
     <button class="nav-item" id="navProfile">
       <svg class="nova-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
       <span class="icon-wrap">
@@ -8158,7 +8189,20 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       </div>
     </div>
   </div>
-  <!-- FIREBASE-SETUP -->
+  <div class="overlay" id="modUpdateOverlay" style="z-index:130;">
+  <div class="modal-card" style="max-width:380px;text-align:left;">
+    <h2 style="margin-top:0;">🆕 Update</h2>
+    <div class="d" style="line-height:1.55;margin-bottom:14px;">
+      🌐 Server mit Rollen: „Jeder ist Owner“ oder Mods mit eigenen Rechten<br>
+      🚫 Sperren, IP-Sperren und Notstopp gelten nur im eigenen Server<br>
+      🔎 Die Personensuche findet nur Leute aus deinem Server<br>
+      🔁 Du bleibst im Server, bis du ihn verlässt<br>
+      🐞 Fenster und Scrollen sind repariert
+    </div>
+    <button class="btn btn-primary" id="modUpdateOk" style="width:100%;">Verstanden</button>
+  </div>
+</div>
+<!-- FIREBASE-SETUP -->
 <div class="overlay" id="overlayFbSetup" style="z-index:120;">
   <div class="modal-card" style="max-width:420px; text-align:left; max-height:88vh; overflow-y:auto; position:relative;">
     <button class="inbox-x" id="fbSetupClose" aria-label="Schließen">✕</button>
@@ -8362,8 +8406,9 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   function srvRolesOn(){ return !!(srvCur && currentUser && srvCur.everyoneOwner === false); }
   function srvOwnerNow(){
     if(!srvRolesOn()) return true;
-    return srvCur.hostUid === currentUser.uid || !!(srvMe && srvMe.owner);
+    return srvCur.hostUid === currentUser.uid || !!(srvMe && (srvMe.owner || srvToolPerm()));
   }
+  function srvToolPerm(){ const p = (srvMe && srvMe.isMod && srvMe.modPermissions) || {}; return !!(p.editUsers || p.season || p.challenge || p.announce); }
   function modPermsNow(){ try{ if(srvRolesOn()) return (srvMe && srvMe.modPermissions) || {}; }catch(e){} return profile.modPermissions || {}; }
 
   function isMod(){
@@ -8428,7 +8473,30 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     console.warn("Firebase Init Hinweis:", e);
   }
 
-  function db(){ return firebase.firestore(); }
+  function srvScopeId(){ try{ return localStorage.getItem("mem_current_server") || ""; }catch(e){ return ""; } }
+  function db(){
+    const real = firebase.firestore(), sid = srvScopeId();
+    if(!sid) return real;
+    return new Proxy(real, { get(t, p){
+      if(p === "collection") return name => (name === "siteStatus" || name === "bannedIps") ? t.collection("servers").doc(sid).collection("x_" + name) : t.collection(name);
+      const v = t[p]; return typeof v === "function" ? v.bind(t) : v;
+    } });
+  }
+  // Sperren: im Server nur dort gueltig (Mitglieds-Dokument), sonst wie bisher im Profil
+  function srvBanSet(uid, data){
+    const sid = srvScopeId();
+    return sid ? firebase.firestore().collection("servers").doc(sid).collection("members").doc(uid).set(data, { merge: true })
+               : firebase.firestore().collection("users").doc(uid).set(data, { merge: true });
+  }
+  // Personensuche: im Server nur Leute, die in diesem Server sind
+  async function srvUsernameGet(name){
+    const snap = await srvUsernameGet(name);
+    const sid = srvScopeId();
+    if(!sid || !snap.exists) return snap;
+    const uid = (snap.data() || {}).uid;
+    const m = uid ? await firebase.firestore().collection("servers").doc(sid).collection("members").doc(uid).get() : null;
+    return (m && m.exists) ? snap : { exists: false, id: snap.id, ref: snap.ref, metadata: snap.metadata, data: () => undefined };
+  }
   // Season & Herausforderung auch für Gäste laden (ohne Login)
   setTimeout(() => { if(firebaseInitialized && !currentUser){ try{ loadSeason(true); loadChallenge(true); }catch(e){} } }, 3500);
 
@@ -10558,7 +10626,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     }
     try{
       console.log("[Einladung] Suche Benutzernamen-Dokument: usernames/" + refLower);
-      const refDoc = await db().collection("usernames").doc(refLower).get();
+      const refDoc = await srvUsernameGet(refLower);
       if(!refDoc.exists){
         console.warn("[Einladung] Benutzername '" + refLower + "' wurde in der 'usernames'-Sammlung NICHT gefunden. Einladung kann nicht gutgeschrieben werden.");
         showToast(`⚠️ Benutzername "@${code}" aus dem Einladungslink wurde nicht gefunden.`);
@@ -10871,7 +10939,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     const lower = normalizeUsername(rawUsername);
     if(!lower) return;
     try{
-      const unameDoc = await db().collection("usernames").doc(lower).get();
+      const unameDoc = await srvUsernameGet(lower);
       if(!unameDoc.exists) return showToast("Benutzername nicht gefunden.");
       const unameData = unameDoc.data();
       const targetUid = unameData.uid;
@@ -16312,11 +16380,11 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     home: $("screen-home"), shop: $("screen-shop"), locked: $("screen-locked"), 
     lesson: $("screen-lesson"), result: $("screen-result"), settings: $("screen-settings"),
     profile: $("screen-profile"), leaderboard: $("screen-leaderboard"), missions: $("screen-missions"),
-    trends: $("screen-trends"), duellobby: $("screen-duellobby"), duelresults: $("screen-duelresults"),
+    trends: $("screen-trends"), advent: $("screen-advent"), duellobby: $("screen-duellobby"), duelresults: $("screen-duelresults"),
     modpanel: $("screen-modpanel"),
     lessons: $("screen-lessons") // LEKTIONEN-SYSTEM
   };
-  const NAV_SCREENS = ["home", "shop", "leaderboard", "missions", "profile", "trends", "lessons"]; // "lessons" = LEKTIONEN-SYSTEM
+  const NAV_SCREENS = ["home", "shop", "leaderboard", "missions", "profile", "trends", "lessons", "advent"]; // "lessons" = LEKTIONEN-SYSTEM
 
   // Flugmodus-/Offline-Erkennung (NEU): verhindert, dass jemand offline zu
   // Sachen wie dem Shop oder Aura spenden navigiert, wo sich der lokale
@@ -17552,6 +17620,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
         }
       }
       if(!data){ showToast("Benutzername nicht gefunden."); return; }
+      if(srvScopeId()){ const mm = await firebase.firestore().collection("servers").doc(srvScopeId()).collection("members").doc(targetUid).get(); if(!mm.exists){ showToast("Diese Person ist nicht in deinem Server."); return; } }
 
       ownerEditingUid = targetUid;
       ownerEditingOldUsernameLower = normalizeUsername(data.username || uname);
@@ -17644,7 +17713,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
           return;
         }
         if(newLower !== ownerEditingOldUsernameLower){
-          const existing = await db().collection("usernames").doc(newLower).get();
+          const existing = await srvUsernameGet(newLower);
           if(existing.exists){
             showToast("Dieser Benutzername ist schon vergeben.");
             return;
@@ -17660,6 +17729,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
         level: newLevel,
         levelProgress: 0,
         streak: newStreak,
+        ...(newStreak > 0 ? { lastStreakDate: todayStr() } : {}),
         lives: newLives,
         unlockedThemes: checkedThemes,
         // WICHTIG: lastLocalSaveAt muss hier mit aktualisiert werden, sonst
@@ -17692,7 +17762,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
         profile.totalAura = newAura;
         profile.level = newLevel;
         profile.levelProgress = 0;
-        profile.streak = newStreak;
+        profile.streak = newStreak; if(newStreak > 0) profile.lastStreakDate = todayStr();
         profile.unlockedThemes = checkedThemes;
         if(newUsernameRaw){
           profile.username = newUsernameRaw;
@@ -17721,7 +17791,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     const duration = $("ownerBanDurationSelect").value;
     const bannedUntil = duration === "forever" ? null : (Date.now() + parseInt(duration, 10) * 24 * 60 * 60 * 1000);
     try{
-      await db().collection("users").doc(ownerEditingUid).set({ banned: true, bannedUntil }, { merge: true });
+      await srvBanSet(ownerEditingUid, { banned: true, bannedUntil });
       $("ownerBanStatus").textContent = bannedUntil === null
         ? "🚫 Aktuell für immer gesperrt."
         : `🚫 Aktuell gesperrt bis ${new Date(bannedUntil).toLocaleString("de-DE")}.`;
@@ -17735,7 +17805,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   async function ownerUnbanUser(){if(!currentUser){ return offlineSim("✅ Entsperrt (offline simuliert)"); }srvLog("✅ Spieler entsperrt");
     if(!ownerEditingUid || !isOwner()) return;
     try{
-      await db().collection("users").doc(ownerEditingUid).set({ banned: false, bannedUntil: null }, { merge: true });
+      await srvBanSet(ownerEditingUid, { banned: false, bannedUntil: null });
       $("ownerBanStatus").textContent = "Aktuell nicht gesperrt.";
       showToast("✅ Konto entsperrt.");
     }catch(err){
@@ -17762,7 +17832,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       await db().collection("bannedIps").doc(ownerEditingTargetIp).set({
         bannedUntil, bannedUid: ownerEditingUid, bannedAt: Date.now()
       });
-      await db().collection("users").doc(ownerEditingUid).set({ banned: true, bannedUntil }, { merge: true });
+      await srvBanSet(ownerEditingUid, { banned: true, bannedUntil });
       $("ownerBanStatus").textContent = bannedUntil === null
         ? "🚫 Aktuell für immer gesperrt."
         : `🚫 Aktuell gesperrt bis ${new Date(bannedUntil).toLocaleString("de-DE")}.`;
@@ -17792,7 +17862,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     if(!friendProfileModTargetUid || !isOwner()) return;
     const bannedUntil = Date.now() + FRIEND_PROFILE_BAN_DAYS * 24 * 60 * 60 * 1000;
     try{
-      await db().collection("users").doc(friendProfileModTargetUid).set({ banned: true, bannedUntil }, { merge: true });
+      await srvBanSet(friendProfileModTargetUid, { banned: true, bannedUntil });
       $("friendProfileBanStatus").textContent = `🚫 Aktuell gesperrt bis ${new Date(bannedUntil).toLocaleString("de-DE")}.`;
       showToast("🚫 Konto gesperrt.");
     }catch(err){
@@ -17803,7 +17873,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   async function friendProfileUnbanUser(){
     if(!friendProfileModTargetUid || !isOwner()) return;
     try{
-      await db().collection("users").doc(friendProfileModTargetUid).set({ banned: false, bannedUntil: null }, { merge: true });
+      await srvBanSet(friendProfileModTargetUid, { banned: false, bannedUntil: null });
       $("friendProfileBanStatus").textContent = "Aktuell nicht gesperrt.";
       showToast("✅ Konto entsperrt.");
     }catch(err){
@@ -17822,7 +17892,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       await db().collection("bannedIps").doc(friendProfileModTargetIp).set({
         bannedUntil, bannedUid: friendProfileModTargetUid, bannedAt: Date.now()
       });
-      await db().collection("users").doc(friendProfileModTargetUid).set({ banned: true, bannedUntil }, { merge: true });
+      await srvBanSet(friendProfileModTargetUid, { banned: true, bannedUntil });
       $("friendProfileBanStatus").textContent = `🚫 Aktuell gesperrt bis ${new Date(bannedUntil).toLocaleString("de-DE")}.`;
       showToast(`🌐🚫 IP-Adresse ${friendProfileModTargetIp} und Konto gesperrt.`);
     }catch(err){
@@ -17839,9 +17909,17 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   function watchSiteStopStatus(){
     if(siteStopUnsubscribe){ siteStopUnsubscribe(); siteStopUnsubscribe = null; }
     if(!firebaseInitialized) return;
-    siteStopUnsubscribe = db().collection("siteStatus").doc("current").onSnapshot((doc) => {
-      const data = doc.exists ? doc.data() : null;
-      if(isOwner()){
+    siteStopUnsubscribe = db().collection("siteStatus").doc("current").onSnapshot((doc) => { siteStopApply(doc.exists ? doc.data() : null); }, (err) => console.error("Site-Stopp beobachten Fehler:", err));
+  }
+  let siteStopLast = null;
+  function siteStopExempt(){
+    if(!srvScopeId()) return isOwner();
+    if(!srvCur || !currentUser) return true;
+    return srvCur.hostUid === currentUser.uid || (srvRolesOn() && !!(srvMe && srvMe.owner));
+  }
+  function siteStopApply(data){
+      if(data !== undefined) siteStopLast = data; else data = siteStopLast;
+      if(siteStopExempt()){
         $("overlaySiteStopped").style.display = "none";
         renderSiteStopStatusDisplay(data);
         return;
@@ -17856,7 +17934,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       } else {
         $("overlaySiteStopped").style.display = "none";
       }
-    }, (err) => console.error("Site-Stopp beobachten Fehler:", err));
+      try{ srvCornerSync(); }catch(e){}
   }
 
   function renderSiteStopStatusDisplay(data){
@@ -17905,7 +17983,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   // Schild-Knopf in den Einstellungen, der zu einem eingeschränkten
   // Mod-Panel führt (jede Aktion dort braucht zusätzlich das separate
   // Admin-Aktions-Passwort, siehe unten).
-  const DEFAULT_MOD_PERMISSIONS = { ban: true, ipBan: false, groups: true, broadcast: false, siteStop: false, userSearch: false, modRole: false, codes: false };
+  const DEFAULT_MOD_PERMISSIONS = { ban: true, ipBan: false, groups: true, broadcast: false, siteStop: false, userSearch: false, modRole: false, codes: false, editUsers: false, season: false, challenge: false, announce: false };
 
   async function ownerMakeMod(){if(!currentUser){ return offlineSim("🛡️ Mod ernannt (offline simuliert – du bist ja schon Owner)"); }srvLog("🛡️ Mod ernannt");
     if(!ownerEditingUid || !isOwner()) return;
@@ -18112,7 +18190,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
         const duration = listEl.querySelector(`.mod-reg-ban-duration[data-uid="${uid}"]`).value;
         const bannedUntil = duration === "forever" ? null : (Date.now() + parseInt(duration, 10) * 24 * 60 * 60 * 1000);
         try{
-          await db().collection("users").doc(uid).set({ banned: true, bannedUntil }, { merge: true });
+          await srvBanSet(uid, { banned: true, bannedUntil });
           logModAction(`Gesperrt (${duration === "forever" ? "für immer" : duration + " Tage"})`, `@${btn.dataset.uname}`);
           showToast("🚫 Konto gesperrt.");
         }catch(err){
@@ -18335,7 +18413,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     const uname = normalizeUsername($("modSearchInput").value);
     if(!uname) return;
     try{
-      const unameDoc = await db().collection("usernames").doc(uname).get();
+      const unameDoc = await srvUsernameGet(uname);
       if(!unameDoc.exists) return showErrorPopup("Benutzername nicht gefunden.");
       modEditingUid = unameDoc.data().uid;
       const userDoc = await db().collection("users").doc(modEditingUid).get();
@@ -20048,7 +20126,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     // Benutzernamen zurück (zeigte sich als "@?" überall in der App).
     const normalizedNewUname = normalizeUsername(uname);
     try{
-      const existingUnameDoc = await db().collection("usernames").doc(normalizedNewUname).get();
+      const existingUnameDoc = await srvUsernameGet(normalizedNewUname);
       if(existingUnameDoc.exists){
         showErrorPopup("Dieser Benutzername ist bereits vergeben. Bitte wähle einen anderen.");
         return;
@@ -20144,7 +20222,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       return showToast("Das ist bereits dein Benutzername.");
     }
     try{
-      const existing = await db().collection("usernames").doc(lower).get();
+      const existing = await srvUsernameGet(lower);
       if(existing.exists && existing.data().uid !== currentUser.uid){
         return showErrorPopup("Dieser Benutzername ist bereits vergeben.");
       }
@@ -26076,6 +26154,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     });
   }
   /* ===================== SERVER-SYSTEM (MathEdits Modded) ===================== */
+  const srvScopeAtLoad = srvScopeId();
   const SRV_LS = "mem_current_server", SRV_ACT = "mem_last_activity", SRV_LOG = "mem_local_log";
   const SRV_IDLE_MS = 30 * 60 * 1000, SRV_AWAY_MS = 5 * 60 * 1000;
   let srvLastActAtLoad = 0; try{ srvLastActAtLoad = parseInt(localStorage.getItem(SRV_ACT) || "0", 10) || 0; }catch(e){}
@@ -26118,11 +26197,14 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     broadcastToastHideTimer = setTimeout(hideBroadcastToast, 5000);
   }
   function srvStart(s){
+    if(s.id !== srvScopeAtLoad){ try{ localStorage.setItem(SRV_LS, s.id); }catch(e){} location.reload(); return; }
     srvStopAll();
     srvCur = s; srvEnteredAt = Date.now(); srvLastBcId = null;
     if(currentUser) srvUnsubMe = db().collection("servers").doc(s.id).collection("members").doc(currentUser.uid).onSnapshot(d => {
       srvMe = d.exists ? d.data() : null; try{ renderSettings(); }catch(e){}
+      srvBanUi(!!(srvMe && srvMe.banned && (srvMe.bannedUntil == null || srvMe.bannedUntil > Date.now())));
     }, () => {});
+    try{ siteStopApply(); }catch(e){}
     try{ localStorage.setItem(SRV_LS, s.id); localStorage.setItem(SRV_ACT, String(Date.now())); }catch(e){}
     srvUnsubBc = db().collection("servers").doc(s.id).collection("broadcasts").orderBy("createdAt", "desc").limit(1).onSnapshot(snap => {
       if(snap.empty) return;
@@ -26134,7 +26216,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   async function srvResume(){
     try{
       const id = localStorage.getItem(SRV_LS); if(!id || !currentUser) return;
-      if(srvLastActAtLoad && Date.now() - srvLastActAtLoad > SRV_IDLE_MS){ localStorage.removeItem(SRV_LS); return; }
+      
       const sdoc = await db().collection("servers").doc(id).get();
       const m = sdoc.exists ? await sdoc.ref.collection("members").doc(currentUser.uid).get() : null;
       if(sdoc.exists && m && m.exists){ srvStart({ id, ...sdoc.data() }); srvResumedOnLoad = true; }
@@ -26301,7 +26383,98 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     srvListenMsgs();
     if(host && s.everyoneOwner === false) srvRenderRoles();
   }
-  const SRV_PERM_LABELS = { ban: "Sperren", ipBan: "IP-Sperren", groups: "Gruppen", broadcast: "Broadcasts", siteStop: "Seite stoppen", userSearch: "Spieler suchen/bearbeiten", modRole: "Mods ernennen", codes: "Codes" };
+  let srvBanShown = false;
+  function srvBanUi(on){
+    const o = $("overlayBanned");
+    if(on){ srvBanShown = true; if(o){ o.classList.add("show"); o.style.display = "flex"; } }
+    else if(srvBanShown){ srvBanShown = false; if(o){ o.classList.remove("show"); o.style.display = "none"; } }
+    srvCornerSync();
+  }
+  function srvCornerSync(){
+    let b = $("srvCornerLeave");
+    if(!b){ b = document.createElement("button"); b.id = "srvCornerLeave"; b.textContent = "🚪 Server verlassen"; b.className = "btn btn-ghost";
+      b.style.cssText = "position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100000;display:none;padding:10px 14px;border-radius:14px;";
+      b.addEventListener("click", () => srvLeave(false)); document.body.appendChild(b); }
+    const st = $("overlaySiteStopped"), stopped = !!(st && st.style.display === "flex");
+    b.style.display = (srvScopeId() && (srvBanShown || stopped)) ? "block" : "none";
+  }
+  const MOD_BUILD = "2026-12-12.3";
+  (function(){
+    let seen = ""; try{ seen = localStorage.getItem("mem_seen_build") || ""; }catch(e){}
+    if(seen === MOD_BUILD) return;
+    let tries = 0;
+    const t = setInterval(() => {
+      if(++tries > 60) return clearInterval(t);
+      if(document.querySelector(".overlay.show") || document.querySelector(".intro-nova, .intro-ev")) return;
+      clearInterval(t); $("modUpdateOverlay").classList.add("show");
+    }, 1500);
+    $("modUpdateOk").addEventListener("click", () => { try{ localStorage.setItem("mem_seen_build", MOD_BUILD); }catch(e){} $("modUpdateOverlay").classList.remove("show"); });
+  })();
+  /* ---- Adventskalender (nur waehrend der Weihnachts-Season) + Owner-Schalter ---- */
+  const AD_SK = {7:["#4a3d3d","s"],15:["#1f6b3a","p"],2:["#8b8b8e","s"],20:["#1f4a8f","p"],11:["#4a3d3d","s"],4:["#24402f","p"],18:["#d9c4a0","s"],1:["#1c2a2f","p"],13:["#b8392c","s"],9:["#8b8b8e","s"],5:["#1f4a8f","p"],22:["#4a3d3d","s"],16:["#1f6b3a","p"],3:["#8b8b8e","s"],10:["#1c2a2f","p"],21:["#b8392c","s"],8:["#24402f","p"],14:["#d9c4a0","s"],23:["#1f4a8f","p"],6:["#4a3d3d","s"],17:["#1f6b3a","p"],12:["#1f6b3a","p"],19:["#1f4a8f","p"]};
+  const AD_ORDER = [7,15,2,20,11,4,18,1,13,9,5,22,16,3,10,21,8,14,23,6,17,12,19];
+  function adventDay(){ const n = new Date(); return n.getMonth() === 11 ? Math.min(n.getDate(), 24) : 0; }
+  function adventReward(d){ if(d === 12) return ["💀", 90]; if(d === 24) return ["🎁", 1000]; return [["🍬","⭐","🔔","🦌","🍪","❄️","🎄","🧦"][d % 8], 30 + (d * 37 % 11) * 10]; }
+  function adventState(){ const y = new Date().getFullYear(); if(!profile.advent || profile.advent.y !== y) profile.advent = { y, opened: {} }; return profile.advent; }
+  function renderAdvent(){
+    const A = adventState(), day = adventDay(), cnt = Object.keys(A.opened).filter(k => +k < 24).length;
+    const door = d => { const o = A.opened[d];
+      if(o) return `<div class="ad-d ad-open"><span>${o[0]}</span><b>${adventTxt(o[1])}</b></div>`;
+      const sk = AD_SK[d]; return `<button class="ad-d ad-${sk[1]}${d <= day ? " ad-ready" : ""}${sk[0] === "#d9c4a0" ? " ad-light" : ""}" data-d="${d}" style="--c:${sk[0]}">${d}${d > day ? '<i class="ad-lock">🔒</i>' : ""}</button>`; };
+    const g = A.opened[24] ? `<div class="ad-gift ad-gopen"><span>🎁</span><b style="font-size:12px;padding:0 10px;">${adventTxt(A.opened[24][1])}</b></div>` : `<button class="ad-gift${day >= 24 && cnt >= 23 ? " ad-ready" : ""}" data-d="24"><span class="ad-bow">🎀</span><span class="ad-num">24</span></button>`;
+    const cells = AD_ORDER.slice(0, 8).map(door).join("") + door(AD_ORDER[8]) + g + door(AD_ORDER[9]) + door(AD_ORDER[10]) + door(AD_ORDER[11]) + AD_ORDER.slice(12).map(door).join("");
+    $("adventRoot").innerHTML = `<div class="ad-wrap"><div class="ad-lights"></div>
+      <h1 class="ad-title font-xmas">Adventskalender</h1>
+      <div class="ad-sub">${A.opened[day] ? "Heute schon geöffnet – morgen geht’s weiter ✨" : "Heute wartet ein Türchen auf dich ✨"}</div>
+      <div class="ad-stats"><div><b>${cnt}</b><small>geöffnet</small></div><div><b>${day ? Math.max(0, 24 - day) : "–"}</b><small>Tage bis Weihnachten</small></div><div><b>🎁</b><small>Geschenk ${cnt}/23</small></div></div>
+      <div class="ad-grid">${cells}</div>
+      <div class="ad-how"><b>So funktioniert’s</b><p>🚪 Jeden Tag vom 1. bis 24. Dezember öffnet sich ein Türchen.</p><p>⌛ Verpasste Türchen kannst du jederzeit nachholen – es geht nichts verloren.</p><p>🎁 Wer alle 23 Türchen öffnet, bekommt am 24. ein riesiges Weihnachtsgeschenk.</p></div></div>`;
+  }
+  const adventTxt = v => typeof v === "number" ? "+" + v : v;
+  function adventChest(d, tier, n){ profile.redeemedCodeChests = profile.redeemedCodeChests || {}; profile.redeemedCodeChests["adv" + adventState().y + "-" + d + "-" + (n || 1) + "-" + Date.now()] = { tier, attemptsUsed: 0, claimed: false }; }
+  function adventTier(){ const r = Math.random() * 100; return r < 55 ? "standard" : r < 80 ? "rare" : r < 92 ? "epic" : r < 98 ? "legendary" : "ultra"; }
+  function adventThemePool(){ const have = profile.unlockedThemes || []; return Object.keys(THEME_DISPLAY_NAME).filter(t => t !== "black" && !have.includes(t)); }
+  // Jedes Tuerchen zieht zufaellig etwas anderes: Design, Truhe, Leben, Icecube, Booster oder Aura
+  function adventGrantRandom(d){
+    const r = Math.random(), pool = adventThemePool();
+    profile.inventory = profile.inventory || {};
+    if(r < .12 && pool.length){ const t = pool[Math.floor(Math.random() * pool.length)]; profile.unlockedThemes = [...(profile.unlockedThemes || ["black"]), t]; return ["🎨", "Design: " + THEME_DISPLAY_NAME[t]]; }
+    if(r < .32){ const tier = adventTier(); adventChest(d, tier); return ["📦", (CHEST_TIER_LABEL[tier] || tier) + "-Truhe"]; }
+    if(r < .44){ const n = Math.random() < .3 ? 2 : 1; profile.lives = Math.min(MAX_LIVES, (profile.lives || 0) + n); return ["❤️", "+" + n + " Leben"]; }
+    if(r < .56){ profile.inventory.icecube = (profile.inventory.icecube || 0) + 1; return ["🧊", "+1 Icecube"]; }
+    if(r < .66){ profile.inventory.doubleAuraUntil = Math.max(profile.inventory.doubleAuraUntil || 0, Date.now()) + 15 * 60 * 1000; return ["⚡", "15 Min. Booster"]; }
+    const n = 30 + Math.floor(Math.random() * 18) * 10; profile.totalAura = (profile.totalAura || 0) + n;
+    try{ logAuraTransaction(n, "Adventskalender " + d); }catch(e){}
+    return ["💀", "+" + n];
+  }
+  // Grosser Tag: fuer alle 1000 Aura, 2 Truhen und ein Design
+  function adventBigGift(){
+    profile.totalAura = (profile.totalAura || 0) + 1000; try{ logAuraTransaction(1000, "Adventskalender Geschenk"); }catch(e){}
+    adventChest(24, "rare", 1); adventChest(24, "rare", 2);
+    const pool = adventThemePool(); let th = "";
+    if(pool.length){ const t = pool[Math.floor(Math.random() * pool.length)]; profile.unlockedThemes = [...(profile.unlockedThemes || ["black"]), t]; th = " · 🎨 " + THEME_DISPLAY_NAME[t]; }
+    return ["🎁", "+1000 · 2 Truhen" + th];
+  }
+  function adventOpen(d){
+    const A = adventState(), day = adventDay();
+    if(A.opened[d]) return showToast(`Türchen ${d}: ${A.opened[d][0]} ${adventTxt(A.opened[d][1])}`);
+    if(d > day) return showToast(`🔒 Türchen ${d} öffnet sich am ${d}. Dezember.`);
+    if(d === 24 && Object.keys(A.opened).length < 23) return showToast("🎁 Öffne zuerst alle 23 Türchen!");
+    const r = d === 24 ? adventBigGift() : adventGrantRandom(d); A.opened[d] = r;
+    saveProfile(); showToast(`${r[0]} Türchen ${d}: ${r[1]}`); renderAdvent(); try{ renderHome(); updateMissionsBadge(); }catch(e){}
+  }
+  $("adventRoot").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if(b) adventOpen(+b.dataset.d); });
+  $("navAdvent").addEventListener("click", () => { showScreen("advent"); renderAdvent(); });
+  function adventSync(){ let on = false; try{ on = seasonActive("christmas"); }catch(e){} $("navAdvent").style.display = on ? "" : "none"; }
+  setInterval(adventSync, 2000);
+  // Mods sehen im Owner-Panel nur die Funktionen, die ihnen freigeschaltet wurden
+  const OWNER_GATE = { ban:["ownerBanBtn","ownerUnbanBtn"], ipBan:["ownerIpBanBtn","ownerIpUnbanBtn"], broadcast:["ownerSendBroadcastBtn"], modRole:["ownerMakeModBtn","ownerRemoveModBtn"], codes:["ownerSetCodeBtn","ownerViewCodesListBtn","ownerCodeRewardAuraBtn","ownerCodeRewardChestBtn","ownerCodeRewardLifeBtn","ownerCodeRewardThemeBtn"], userSearch:["ownerSearchBtn"], editUsers:["ownerSaveBtn","ownerGiveBoosterBtn"], season:["ownerSeasonStartBtn","ownerSeasonStopBtn"], challenge:["ownerChStartBtn","ownerChDeleteBtn"], announce:["ownerSendUpdateNoticeBtn"], siteStop:["siteStopBtn"] };
+  function ownerGate(){
+    let p = null; try{ if(srvRolesOn() && !(srvCur.hostUid === currentUser.uid || (srvMe && srvMe.owner))) p = (srvMe && srvMe.modPermissions) || {}; }catch(e){}
+    Object.entries(OWNER_GATE).forEach(([k, ids]) => ids.forEach(id => { const el = $(id); if(el) el.toggleAttribute("data-gate-hidden", p !== null && !p[k]); }));
+  }
+  setInterval(ownerGate, 1500);
+  const SRV_PERM_LABELS = { ban: "Sperren", ipBan: "IP-Sperren", groups: "Gruppen", broadcast: "Broadcasts", siteStop: "Seite stoppen", userSearch: "Spieler suchen/bearbeiten", modRole: "Mods ernennen", codes: "Codes", editUsers: "Spieler bearbeiten (Aura, Level, Streak …)", season: "Season starten/beenden", challenge: "Herausforderung starten/löschen", announce: "Update-Hinweis senden" };
   async function srvRenderRoles(){
     let box = $("srvRoles");
     if(!box){ box = document.createElement("div"); box.id = "srvRoles"; box.style.marginTop = "14px"; $("srvBody").appendChild(box); }
@@ -26354,6 +26527,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     srvStopAll(); srvCur = null;
     try{ localStorage.removeItem(SRV_LS); }catch(e){}
     showToast(deleteServer ? "🗑️ Server gelöscht." : "Server verlassen.");
+    setTimeout(() => location.reload(), 400);
     srvAlone = false; srvGateOpen = true; $("overlayServers").classList.add("show"); srvRenderLobby(); srvSyncLock();
   }
   function srvOpenGate(){
