@@ -8192,14 +8192,9 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   <div class="overlay" id="modUpdateOverlay" style="z-index:130;">
   <div class="modal-card" style="max-width:380px;text-align:left;">
     <h2 style="margin-top:0;">🆕 Update</h2>
-    <div class="d" style="line-height:1.55;margin-bottom:14px;">
-      🌐 Server mit Rollen: „Jeder ist Owner“ oder Mods mit eigenen Rechten<br>
-      🚫 Sperren, IP-Sperren und Notstopp gelten nur im eigenen Server<br>
-      🔎 Die Personensuche findet nur Leute aus deinem Server<br>
-      🔁 Du bleibst im Server, bis du ihn verlässt<br>
-      🐞 Fenster und Scrollen sind repariert
-    </div>
-    <button class="btn btn-primary" id="modUpdateOk" style="width:100%;">Verstanden</button>
+    <div class="d" style="line-height:1.5;margin-bottom:14px;">Es gibt eine neue Version der App. Lade neu, damit alles auf dem neuesten Stand ist.</div>
+    <button class="btn btn-primary" id="modUpdateOk" style="width:100%;">Neu laden</button>
+    <button class="btn btn-ghost" id="modUpdateLater" style="width:100%;margin-top:8px;">Später</button>
   </div>
 </div>
 <!-- FIREBASE-SETUP -->
@@ -8355,7 +8350,11 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       if(!doc.exists) return;
       const latestVersion = doc.data().version;
       if(latestVersion && isVersionNewer(latestVersion, APP_VERSION)){
-        $("overlayUpdateNotice").classList.add("show");
+        let seenV = ""; try{ seenV = localStorage.getItem("mem_seen_ver") || ""; }catch(e){}
+        if(seenV !== String(latestVersion)){
+          try{ localStorage.setItem("mem_seen_ver", String(latestVersion)); }catch(e){}
+          $("overlayUpdateNotice").classList.add("show");
+        }
       }
     }catch(err){
       console.error("Update-Check Fehler:", err);
@@ -8478,7 +8477,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     const real = firebase.firestore(), sid = srvScopeId();
     if(!sid) return real;
     return new Proxy(real, { get(t, p){
-      if(p === "collection") return name => (name === "siteStatus" || name === "bannedIps") ? t.collection("servers").doc(sid).collection("x_" + name) : t.collection(name);
+      if(p === "collection") return name => (name === "siteStatus" || name === "bannedIps" || name === "updateNotices" || name === "appVersionInfo") ? t.collection("servers").doc(sid).collection("x_" + name) : t.collection(name);
       const v = t[p]; return typeof v === "function" ? v.bind(t) : v;
     } });
   }
@@ -26398,17 +26397,22 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     const st = $("overlaySiteStopped"), stopped = !!(st && st.style.display === "flex");
     b.style.display = (srvScopeId() && (srvBanShown || stopped)) ? "block" : "none";
   }
-  const MOD_BUILD = "2026-12-12.3";
   (function(){
-    let seen = ""; try{ seen = localStorage.getItem("mem_seen_build") || ""; }catch(e){}
-    if(seen === MOD_BUILD) return;
-    let tries = 0;
-    const t = setInterval(() => {
-      if(++tries > 60) return clearInterval(t);
-      if(document.querySelector(".overlay.show") || document.querySelector(".intro-nova, .intro-ev")) return;
-      clearInterval(t); $("modUpdateOverlay").classList.add("show");
-    }, 1500);
-    $("modUpdateOk").addEventListener("click", () => { try{ localStorage.setItem("mem_seen_build", MOD_BUILD); }catch(e){} $("modUpdateOverlay").classList.remove("show"); });
+    let url = location.href.split("#")[0];
+    fetch(url, { method: "HEAD", cache: "no-store" }).then(r => {
+      const sig = r.headers.get("etag") || r.headers.get("last-modified") || r.headers.get("content-length");
+      if(!sig) return;
+      let prev = ""; try{ prev = localStorage.getItem("mem_page_sig") || ""; localStorage.setItem("mem_page_sig", sig); }catch(e){}
+      if(!prev || prev === sig) return;   // erster Besuch oder nichts Neues: kein Hinweis
+      let tries = 0;
+      const t = setInterval(() => {
+        if(++tries > 60) return clearInterval(t);
+        if(document.querySelector(".overlay.show") || document.querySelector(".intro-nova, .intro-ev")) return;
+        clearInterval(t); $("modUpdateOverlay").classList.add("show");
+      }, 1500);
+    }).catch(() => {});
+    $("modUpdateOk").addEventListener("click", () => location.reload());
+    $("modUpdateLater").addEventListener("click", () => $("modUpdateOverlay").classList.remove("show"));
   })();
   /* ---- Adventskalender (nur waehrend der Weihnachts-Season) + Owner-Schalter ---- */
   const AD_SK = {7:["#4a3d3d","s"],15:["#1f6b3a","p"],2:["#8b8b8e","s"],20:["#1f4a8f","p"],11:["#4a3d3d","s"],4:["#24402f","p"],18:["#d9c4a0","s"],1:["#1c2a2f","p"],13:["#b8392c","s"],9:["#8b8b8e","s"],5:["#1f4a8f","p"],22:["#4a3d3d","s"],16:["#1f6b3a","p"],3:["#8b8b8e","s"],10:["#1c2a2f","p"],21:["#b8392c","s"],8:["#24402f","p"],14:["#d9c4a0","s"],23:["#1f4a8f","p"],6:["#4a3d3d","s"],17:["#1f6b3a","p"],12:["#1f6b3a","p"],19:["#1f4a8f","p"]};
