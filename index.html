@@ -5386,7 +5386,8 @@
 @keyframes inv-orb{ from{ transform:scale(.2); opacity:0; } to{ transform:scale(1); opacity:1; } }
 @keyframes inv-exit{ to{ opacity:0; transform:scale(1.03); visibility:hidden; } }
 @keyframes tanim-fade{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
-.screen.nav-anim-fade{ animation: tanim-fade .28s cubic-bezier(.2,.8,.2,1) both; }
+.screen.nav-anim-fade{ animation: tanim-fade .28s cubic-bezier(.2,.8,.2,1); }
+    .screen[class*="nav-anim-"]{ animation-fill-mode:none !important; }
 #screen-lesson.lesson-anim-fade{ animation: tanim-fade .3s cubic-bezier(.2,.8,.2,1) both; }
 .intro-nova, .intro-nova *, .intro-ev, .intro-ev *, #introScreenMath *, #introScreenSimple *{ will-change: transform, opacity; backface-visibility:hidden; }
 .overlay{ transition: opacity .2s ease; backdrop-filter:none; -webkit-backdrop-filter:none; }
@@ -6378,10 +6379,6 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       <div style="font-size:20px;">→</div>
     </div>
 
-    <div class="settings-row" id="fbSetupRow" style="cursor:pointer;">
-      <div class="info"><div class="t">🔥 Firebase einrichten</div><div class="d">Online-Modus &amp; Server mit deinem eigenen Firebase-Projekt verbinden.</div></div>
-      <div style="font-size:20px;">→</div>
-    </div>
     <div class="settings-row" id="serverSettingsRow" style="cursor:pointer;">
       <div class="info"><div class="t">🌐 Server</div><div class="d">Öffentliche Server, Code-Server oder selbst hosten - mit Chat &amp; Broadcasts.</div></div>
       <div style="font-size:20px;">→</div>
@@ -26437,7 +26434,6 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     $("fbSetupInput").value = firebaseConfigSource === "device" ? JSON.stringify(firebaseConfig, null, 2) : "";
     $("overlayFbSetup").classList.add("show");
   }
-  $("fbSetupRow").addEventListener("click", openFbSetup);
   $("fbSetupClose").addEventListener("click", () => $("overlayFbSetup").classList.remove("show"));
   $("fbSetupSave").addEventListener("click", () => {
     const cfg = fbParseConfig($("fbSetupInput").value);
