@@ -6793,6 +6793,22 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
               <div class="info"><div class="t" style="font-size:13px;">🎁 Einlöse-Codes verwalten</div></div>
               <div class="switch" id="modPermSwitchCodes"><div class="knob"></div></div>
             </div>
+            <div class="settings-row" style="padding:4px 0;">
+              <div class="info"><div class="t" style="font-size:13px;">✏️ Spieler bearbeiten (Aura, Level, Streak …)</div></div>
+              <div class="switch" id="modPermSwitchEditUsers"><div class="knob"></div></div>
+            </div>
+            <div class="settings-row" style="padding:4px 0;">
+              <div class="info"><div class="t" style="font-size:13px;">🎄 Season starten/beenden</div></div>
+              <div class="switch" id="modPermSwitchSeason"><div class="knob"></div></div>
+            </div>
+            <div class="settings-row" style="padding:4px 0;">
+              <div class="info"><div class="t" style="font-size:13px;">🏆 Herausforderung starten/löschen</div></div>
+              <div class="switch" id="modPermSwitchChallenge"><div class="knob"></div></div>
+            </div>
+            <div class="settings-row" style="padding:4px 0;">
+              <div class="info"><div class="t" style="font-size:13px;">🔄 Update-Hinweis senden</div></div>
+              <div class="switch" id="modPermSwitchAnnounce"><div class="knob"></div></div>
+            </div>
             <button class="btn btn-primary btn-small" id="ownerSaveModPermsBtn" style="width:100%; margin-top:8px;">Berechtigungen speichern</button>
           </div>
         </div>
@@ -8413,7 +8429,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   function isMod(){
     let flag = !!profile.isMod;
     try{ if(srvRolesOn()) flag = !!(srvMe && srvMe.isMod); }catch(e){}
-    return flag && !isOwner();
+    return flag;
   }
 
   /* ========================================================
@@ -8487,14 +8503,15 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     return sid ? firebase.firestore().collection("servers").doc(sid).collection("members").doc(uid).set(data, { merge: true })
                : firebase.firestore().collection("users").doc(uid).set(data, { merge: true });
   }
+  function srvRoleSet(uid, data){
+    const sid = srvScopeId();
+    if(!sid) return firebase.firestore().collection("users").doc(uid).set(data, { merge: true });
+    const d = { ...data }; delete d.modSince;
+    return firebase.firestore().collection("servers").doc(sid).collection("members").doc(uid).set(d, { merge: true });
+  }
   // Personensuche: im Server nur Leute, die in diesem Server sind
   async function srvUsernameGet(name){
-    const snap = await srvUsernameGet(name);
-    const sid = srvScopeId();
-    if(!sid || !snap.exists) return snap;
-    const uid = (snap.data() || {}).uid;
-    const m = uid ? await firebase.firestore().collection("servers").doc(sid).collection("members").doc(uid).get() : null;
-    return (m && m.exists) ? snap : { exists: false, id: snap.id, ref: snap.ref, metadata: snap.metadata, data: () => undefined };
+    return db().collection("usernames").doc(name).get();
   }
   // Season & Herausforderung auch für Gäste laden (ohne Login)
   setTimeout(() => { if(firebaseInitialized && !currentUser){ try{ loadSeason(true); loadChallenge(true); }catch(e){} } }, 3500);
@@ -17619,7 +17636,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
         }
       }
       if(!data){ showToast("Benutzername nicht gefunden."); return; }
-      if(srvScopeId()){ const mm = await firebase.firestore().collection("servers").doc(srvScopeId()).collection("members").doc(targetUid).get(); if(!mm.exists){ showToast("Diese Person ist nicht in deinem Server."); return; } }
+      if(srvScopeId()){ const mm = await firebase.firestore().collection("servers").doc(srvScopeId()).collection("members").doc(targetUid).get(); if(!mm.exists){ showToast("Diese Person ist nicht in deinem Server."); return; } const md = mm.data() || {}; data = { ...data, isMod: !!md.isMod, modPermissions: md.modPermissions }; }
 
       ownerEditingUid = targetUid;
       ownerEditingOldUsernameLower = normalizeUsername(data.username || uname);
@@ -17987,7 +18004,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   async function ownerMakeMod(){if(!currentUser){ return offlineSim("🛡️ Mod ernannt (offline simuliert – du bist ja schon Owner)"); }srvLog("🛡️ Mod ernannt");
     if(!ownerEditingUid || !isOwner()) return;
     try{
-      await db().collection("users").doc(ownerEditingUid).set({ isMod: true, modPermissions: DEFAULT_MOD_PERMISSIONS, modSince: Date.now() }, { merge: true });
+      await srvRoleSet(ownerEditingUid, { isMod: true, modPermissions: DEFAULT_MOD_PERMISSIONS, modSince: Date.now() });
       $("ownerModStatus").textContent = "🛡️ Ist aktuell Mod.";
       logModAction("Zum Mod ernannt", $("ownerTargetLabel").textContent);
       showToast("🛡️ Zum Mod ernannt.");
@@ -18000,7 +18017,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   async function ownerRemoveModOfTarget(){
     if(!ownerEditingUid || !isOwner()) return;
     try{
-      await db().collection("users").doc(ownerEditingUid).set({ isMod: false }, { merge: true });
+      await srvRoleSet(ownerEditingUid, { isMod: false });
       $("ownerModStatus").textContent = "Aktuell kein Mod.";
       logModAction("Mod-Rolle entfernt", $("ownerTargetLabel").textContent);
       showToast("Mod-Rolle entfernt.");
@@ -18026,7 +18043,8 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       modPermSwitchSiteStop: p.siteStop,
       modPermSwitchUserSearch: p.userSearch,
       modPermSwitchModRole: p.modRole,
-      modPermSwitchCodes: p.codes
+      modPermSwitchCodes: p.codes,
+      modPermSwitchEditUsers: p.editUsers, modPermSwitchSeason: p.season, modPermSwitchChallenge: p.challenge, modPermSwitchAnnounce: p.announce
     };
     Object.entries(map).forEach(([id, on]) => {
       $(id).classList.toggle("on", !!on);
@@ -18043,10 +18061,11 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       siteStop: $("modPermSwitchSiteStop").classList.contains("on"),
       userSearch: $("modPermSwitchUserSearch").classList.contains("on"),
       modRole: $("modPermSwitchModRole").classList.contains("on"),
-      codes: $("modPermSwitchCodes").classList.contains("on")
+      codes: $("modPermSwitchCodes").classList.contains("on"),
+      editUsers: $("modPermSwitchEditUsers").classList.contains("on"), season: $("modPermSwitchSeason").classList.contains("on"), challenge: $("modPermSwitchChallenge").classList.contains("on"), announce: $("modPermSwitchAnnounce").classList.contains("on")
     };
     try{
-      await db().collection("users").doc(ownerEditingUid).set({ modPermissions: perms }, { merge: true });
+      await srvRoleSet(ownerEditingUid, { modPermissions: perms });
       logModAction("Berechtigungen geändert", $("ownerTargetLabel").textContent);
       showToast("✅ Berechtigungen gespeichert.");
     }catch(err){
@@ -18460,7 +18479,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   async function modMakeModOfTarget(){
     if(!modEditingUid) return;
     try{
-      await db().collection("users").doc(modEditingUid).set({ isMod: true, modPermissions: DEFAULT_MOD_PERMISSIONS, modSince: Date.now() }, { merge: true });
+      await srvRoleSet(modEditingUid, { isMod: true, modPermissions: DEFAULT_MOD_PERMISSIONS, modSince: Date.now() });
       $("modTargetModStatus").textContent = "🛡️ Ist aktuell Mod.";
       logModAction("Zum Mod ernannt", $("modTargetLabel").textContent);
       showToast("🛡️ Zum Mod ernannt.");
@@ -18472,7 +18491,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   async function modRemoveModOfTarget(){
     if(!modEditingUid) return;
     try{
-      await db().collection("users").doc(modEditingUid).set({ isMod: false }, { merge: true });
+      await srvRoleSet(modEditingUid, { isMod: false });
       $("modTargetModStatus").textContent = "Aktuell kein Mod.";
       logModAction("Mod-Rolle entfernt", $("modTargetLabel").textContent);
       showToast("Mod-Rolle entfernt.");
@@ -18613,7 +18632,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     $("ownerCodePublicSwitch").classList.toggle("on");
   });
 
-  ["modPermSwitchBan", "modPermSwitchIpBan", "modPermSwitchGroups", "modPermSwitchBroadcast", "modPermSwitchSiteStop", "modPermSwitchUserSearch", "modPermSwitchModRole", "modPermSwitchCodes"].forEach(id => {
+  ["modPermSwitchBan", "modPermSwitchIpBan", "modPermSwitchGroups", "modPermSwitchBroadcast", "modPermSwitchSiteStop", "modPermSwitchUserSearch", "modPermSwitchModRole", "modPermSwitchCodes", "modPermSwitchEditUsers", "modPermSwitchSeason", "modPermSwitchChallenge", "modPermSwitchAnnounce"].forEach(id => {
     $(id).addEventListener("click", () => $(id).classList.toggle("on"));
   });
   $("ownerSaveModPermsBtn").addEventListener("click", ownerSaveModPerms);
