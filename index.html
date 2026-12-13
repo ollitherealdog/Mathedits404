@@ -5419,6 +5419,17 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     .ad-num{ position:absolute; z-index:2; left:50%; top:50%; transform:translate(-50%,-50%); width:76px; height:76px; border-radius:18px; background:#6b3a22; color:#fff; font:700 38px 'Mountains of Christmas','Baloo 2',cursive; display:grid; place-items:center; }
     .ad-gopen{ display:flex; flex-direction:column; align-items:center; justify-content:center; background:#2a1a12; border:1px solid rgba(255,200,120,.3); } .ad-gopen span{ font-size:54px; } .ad-gopen b{ color:#fcd48a; }
     .ad-how{ margin-top:16px; padding:14px; border-radius:18px; text-align:left; border:1px solid rgba(255,200,120,.25); background:rgba(40,20,15,.7); } .ad-how b{ color:#fcd48a; } .ad-how p{ margin:8px 0 0; font-size:13.5px; line-height:1.4; }
+
+    button, .btn, .nav-item, .settings-row, .switch, [data-d]{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+    body.page-hidden *{ animation-play-state:paused !important; }
+    .lab-box{ display:grid; gap:10px; padding:12px; border-radius:16px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); }
+    .lab-box label{ display:block; font-size:12px; font-weight:800; opacity:.9; } .lab-box .input-field{ margin-top:4px; width:100%; box-sizing:border-box; }
+    .lab-two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .lab-h{ margin:14px 0 6px; font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; opacity:.75; }
+    .lab-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+    .lab-chip{ min-width:40px; padding:8px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.07); color:inherit; font:800 13px inherit; cursor:pointer; }
+    .lab-chip:active{ transform:scale(.95); background:rgba(168,85,247,.35); }
+    .lab-topic{ margin-bottom:10px; } .lab-tn{ font-weight:800; font-size:14px; margin-bottom:5px; } .lab-tn small{ opacity:.6; font-weight:600; margin-left:4px; }
 </style>
 </head>
 <body>
@@ -8200,9 +8211,10 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       <div style="font-size:40px; text-align:center;">🤖</div>
       <h2 style="text-align:center; margin-bottom:14px;">Berechtigungen</h2>
       <div class="settings-row" style="padding:0; margin:0;">
-        <div class="info"><div class="t">🕵️ Owner-Panel verstecken</div><div class="d">Blendet Owner- &amp; Player-Panel in den Einstellungen aus (zum Pranken). Du bleibst Owner.</div></div>
+        <div class="info"><div class="t">🕵️ Owner-Panel verstecken</div><div class="d">Blendet das Owner-Panel überall komplett aus – auf jedem Server. Du bleibst Owner.</div></div>
         <div class="switch" id="hideOwnerSwitch"><div class="knob"></div></div>
       </div>
+      <div class="settings-row" id="permsHelpRow" style="cursor:pointer;padding:8px 0;margin:12px 0 0;"><div class="info"><div class="t">❓ Hilfe</div></div><div style="font-size:20px;">→</div></div>
     </div>
   </div>
   <div class="overlay" id="modUpdateOverlay" style="z-index:130;">
@@ -8211,6 +8223,27 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     <div class="d" style="line-height:1.5;margin-bottom:14px;">Es gibt eine neue Version der App. Lade neu, damit alles auf dem neuesten Stand ist.</div>
     <button class="btn btn-primary" id="modUpdateOk" style="width:100%;">Neu laden</button>
     <button class="btn btn-ghost" id="modUpdateLater" style="width:100%;margin-top:8px;">Später</button>
+  </div>
+</div>
+<div class="overlay" id="overlayPermsHelp" style="z-index:130;">
+  <div class="modal-card" style="max-width:360px;text-align:left;position:relative;">
+    <button class="inbox-x" id="permsHelpClose" aria-label="Schließen">✕</button>
+    <h2 style="margin-top:0;">❓ Hilfe</h2>
+    <div class="d" style="line-height:1.6;">🕵️ <b>Owner-Panel verstecken</b> blendet das Panel auf jedem Server aus. Du bleibst Owner.<br>🛡️ <b>Mods</b> bekommen nur die Rechte, die du ihnen als Schalter gibst.<br>👑 In Servern mit „Jeder ist Owner“ haben alle alle Funktionen.<br>🚪 Wirst du gesperrt oder gibt es einen Notstopp, findest du unten rechts „Server verlassen“.</div>
+  </div>
+</div>
+<div class="overlay" id="overlayLab" style="z-index:125;">
+  <div class="modal-card lab-card" style="max-width:430px;text-align:left;max-height:90vh;overflow-y:auto;position:relative;">
+    <button class="inbox-x" id="labClose" aria-label="Schließen">✕</button>
+    <h2 style="margin:0 0 2px;">🧪 Lektionen-Labor</h2>
+    <div class="d" style="margin-bottom:10px;">Alles gilt nur für <b>deine nächste Runde</b> und nur für dich. Danach ist wieder alles normal.</div>
+    <div class="lab-box">
+      <label>Aufgabe festlegen<input class="input-field" id="labTask" placeholder="z. B. 1+1 (leer = normale Aufgaben)" autocomplete="off"></label>
+      <label>Gilt als richtig<input class="input-field" id="labAnswer" inputmode="numeric" placeholder="z. B. 3 (leer = echtes Ergebnis)"></label>
+      <div class="lab-two"><label>Aura pro richtig<input class="input-field" id="labRight" inputmode="numeric" placeholder="normal"></label><label>Aura pro falsch<input class="input-field" id="labWrong" inputmode="numeric" placeholder="0"></label></div>
+    </div>
+    <div class="lab-h">Stufen</div><div class="lab-chips" id="labTiers"></div>
+    <div class="lab-h">Themen</div><div id="labTopics"></div>
   </div>
 </div>
 <!-- FIREBASE-SETUP -->
@@ -12716,6 +12749,8 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   // Daten - das bleibt Sache des jeweiligen eigenen Geräts.
   function getDisplayedStreak(u){
     if(!u || !u.streak) return 0;
+    if(!u.lastStreakDate) return u.streak;
+    if(u.streakEditedAt && Date.now() - u.streakEditedAt < 36 * 3600 * 1000) return u.streak;
     if(!u.lastStreakDate) return 0;
     const today = todayStr();
     const yesterday = yesterdayStr();
@@ -15845,7 +15880,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
 
   function buildLesson(){
     const activeIdx = tierIndexForLevel(profile.level);
-    const idx = (selectedTierIndex !== null && isTierSelectable(selectedTierIndex, activeIdx)) ? selectedTierIndex : activeIdx;
+    const idx = (window.__forceTier != null) ? window.__forceTier : ((selectedTierIndex !== null && isTierSelectable(selectedTierIndex, activeIdx)) ? selectedTierIndex : activeIdx);
     const tier = { ...TIERS[idx] };
 
     const questions = [];
@@ -17745,7 +17780,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
         level: newLevel,
         levelProgress: 0,
         streak: newStreak,
-        ...(newStreak > 0 ? { lastStreakDate: todayStr() } : {}),
+        ...(newStreak > 0 ? { lastStreakDate: todayStr(), streakEditedAt: Date.now() } : {}),
         lives: newLives,
         unlockedThemes: checkedThemes,
         // WICHTIG: lastLocalSaveAt muss hier mit aktualisiert werden, sonst
@@ -24696,6 +24731,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
 
   function renderQuestion(){
     if(!lesson) return;
+    applyLessonCheat();
     lesson.answer = "";
     lesson.locked = false;
     const q = lesson.questions[lesson.index];
@@ -25002,6 +25038,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     const q = lesson.questions[lesson.index];
     const given = isTimeout ? null : parseInt(lesson.answer, 10);
     const isCorrect = !isTimeout && given === q.answer;
+    if(lesson.cheat && lesson.cheat.wrong !== null && !isCorrect && !isTimeout) lesson.aura += lesson.cheat.wrong;
     recordFactStat(q, isCorrect);
     if(lesson.topicId && !lesson.isExamReview && typeof lxRecordTypeStat === "function") lxRecordTypeStat(lesson.topicId, q._ti, isCorrect); // Trends pro Aufgabenart
     const isSlow = lesson.lupeForfeit ? false : (isTimeout || elapsed > slowThresholdMs);
@@ -25106,8 +25143,8 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       const multiplier = (hasDoubleAura ? 2 : 1) * (lesson.hardMode && lesson.index >= 8 ? 2 : 1); // Hard Mode: doppelte Aura
 
       const replayF = lesson.isReplay ? 0.5 : 1; // Wiederholung: halbe Aura
-      let currentNormalAura = Math.max(1, Math.round((lesson.tier.normalAura ?? 2) * multiplier * replayF));
-      let currentEditAura = Math.max(1, Math.round((lesson.tier.editAura ?? 5) * multiplier * replayF));
+      let currentNormalAura = (lesson.cheat && lesson.cheat.right !== null) ? lesson.cheat.right : Math.max(1, Math.round((lesson.tier.normalAura ?? 2) * multiplier * replayF));
+      let currentEditAura = (lesson.cheat && lesson.cheat.right !== null) ? lesson.cheat.right : Math.max(1, Math.round((lesson.tier.editAura ?? 5) * multiplier * replayF));
 
       if(isFastCorrect){
         lesson.aura += currentEditAura; 
@@ -26497,6 +26534,47 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     Object.entries(OWNER_GATE).forEach(([k, ids]) => ids.forEach(id => { const el = $(id); if(el) el.toggleAttribute("data-gate-hidden", p !== null && !p[k]); }));
   }
   setInterval(ownerGate, 1500);
+  /* ---- Lektionen-Labor (versteckt: 5x auf "Hilfe" tippen) ---- */
+  function applyLessonCheat(){
+    const c = window.__lessonCheat; if(!c || !lesson || lesson.cheatApplied || lesson.index > 0) return;
+    lesson.cheatApplied = true; lesson.cheat = c; window.__lessonCheat = null;
+    lesson.questions.forEach(q => {
+      if(c.task){ q.text = c.task + " = ?"; delete q.choices; delete q.interactive; delete q.svg; delete q.answerLabel; q.answer = c.answer !== null ? c.answer : labCalc(c.task, q.answer); }
+      else if(c.answer !== null && !q.choices && !q.interactive) q.answer = c.answer;
+    });
+  }
+  function labCalc(task, fallback){
+    const m = /^\s*(-?\d+(?:[.,]\d+)?)\s*([+\-*\/×x÷:·])\s*(-?\d+(?:[.,]\d+)?)\s*$/.exec(task); if(!m) return fallback;
+    const a = parseFloat(m[1].replace(",", ".")), b = parseFloat(m[3].replace(",", "."));
+    const r = m[2] === "+" ? a + b : m[2] === "-" ? a - b : /[*×x·]/.test(m[2]) ? a * b : (b ? a / b : NaN);
+    return Number.isInteger(r) ? r : fallback;
+  }
+  const labNum = id => { const v = $(id).value.trim().replace(",", "."); return v === "" || isNaN(+v) ? null : Math.round(+v); };
+  function labArm(){
+    const task = $("labTask").value.trim(), c = { task, answer: labNum("labAnswer"), right: labNum("labRight"), wrong: labNum("labWrong") };
+    window.__lessonCheat = (task || c.answer !== null || c.right !== null || c.wrong !== null) ? c : null;
+    $("overlayLab").classList.remove("show"); $("overlayPerms").classList.remove("show");
+  }
+  function openLab(){
+    $("labTiers").innerHTML = TIERS.map((t, i) => `<button class="lab-chip" data-tier="${i}">${srvEsc(t.name)}</button>`).join("");
+    $("labTopics").innerHTML = LX_TOPICS.map(t => `<div class="lab-topic"><div class="lab-tn"><span style="color:${t.color}">${t.icon}</span> ${srvEsc(t.name)} <small>${srvEsc(t.sub || "")}</small></div><div class="lab-chips">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="lab-chip" data-topic="${t.id}" data-no="${n}">${n}</button>`).join("")}</div></div>`).join("");
+    $("overlayLab").classList.add("show");
+  }
+  $("overlayLab").addEventListener("click", e => {
+    const b = e.target.closest(".lab-chip"); if(!b) return;
+    labArm();
+    if(b.dataset.tier !== undefined){ window.__forceTier = +b.dataset.tier; try{ startLesson(); } finally { window.__forceTier = null; } }
+    else lxStartLesson(b.dataset.topic, +b.dataset.no);
+  });
+  $("labClose").addEventListener("click", () => $("overlayLab").classList.remove("show"));
+  $("permsHelpClose").addEventListener("click", () => $("overlayPermsHelp").classList.remove("show"));
+  let permsHelpTaps = 0, permsHelpTimer = null;
+  $("permsHelpRow").addEventListener("click", () => {
+    permsHelpTaps++; clearTimeout(permsHelpTimer);
+    if(permsHelpTaps >= 5){ permsHelpTaps = 0; openLab(); return; }
+    permsHelpTimer = setTimeout(() => { permsHelpTaps = 0; $("overlayPermsHelp").classList.add("show"); }, 600);
+  });
+  document.addEventListener("visibilitychange", () => document.body.classList.toggle("page-hidden", document.hidden));
   const SRV_PERM_LABELS = { ban: "Sperren", ipBan: "IP-Sperren", groups: "Gruppen", broadcast: "Broadcasts", siteStop: "Seite stoppen", userSearch: "Spieler suchen/bearbeiten", modRole: "Mods ernennen", codes: "Codes", editUsers: "Spieler bearbeiten (Aura, Level, Streak …)", season: "Season starten/beenden", challenge: "Herausforderung starten/löschen", announce: "Update-Hinweis senden" };
   async function srvRenderRoles(){
     let box = $("srvRoles");
