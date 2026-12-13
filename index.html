@@ -5430,6 +5430,11 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     .lab-chip{ min-width:40px; padding:8px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.07); color:inherit; font:800 13px inherit; cursor:pointer; }
     .lab-chip:active{ transform:scale(.95); background:rgba(168,85,247,.35); }
     .lab-topic{ margin-bottom:10px; } .lab-tn{ font-weight:800; font-size:14px; margin-bottom:5px; } .lab-tn small{ opacity:.6; font-weight:600; margin-left:4px; }
+
+    .rules-scroll{ overflow-y:auto; max-height:62vh; padding-right:4px; -webkit-overflow-scrolling:touch; }
+    .rules-item{ display:block; padding:11px 12px; margin-bottom:8px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); }
+    .rules-item b{ display:block; font-size:14px; margin-bottom:3px; } .rules-item span{ font-size:13px; line-height:1.45; opacity:.85; }
+    .rules-dot{ display:block; margin:22px auto 10px; width:14px; height:14px; padding:0; border:0; border-radius:50%; background:#dc2626; opacity:.8; }
 </style>
 </head>
 <body>
@@ -6421,7 +6426,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       <div style="font-size:20px;">→</div>
     </div>
     <div class="settings-row" id="permsSettingsRow" style="cursor:pointer;">
-      <div class="info"><div class="t">🤖 Berechtigungen</div><div class="d">Owner-Panel verstecken u. a.</div></div>
+      <div class="info"><div class="t">📜 Regeln</div><div class="d">Die Regeln für alle – auch für Owner &amp; Mods.</div></div>
       <div style="font-size:20px;">→</div>
     </div>
 
@@ -8206,15 +8211,11 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   </div>
   <!-- BERECHTIGUNGEN -->
   <div class="overlay" id="overlayPerms">
-    <div class="modal-card" style="max-width:360px; text-align:left; position:relative;">
+    <div class="modal-card" style="max-width:380px; text-align:left; position:relative; max-height:86vh; display:flex; flex-direction:column;">
       <button class="inbox-x" id="permsClose" aria-label="Schließen">✕</button>
-      <div style="font-size:40px; text-align:center;">🤖</div>
-      <h2 style="text-align:center; margin-bottom:14px;">Berechtigungen</h2>
-      <div class="settings-row" style="padding:0; margin:0;">
-        <div class="info"><div class="t">🕵️ Owner-Panel verstecken</div><div class="d">Blendet das Owner-Panel überall komplett aus – auf jedem Server. Du bleibst Owner.</div></div>
-        <div class="switch" id="hideOwnerSwitch"><div class="knob"></div></div>
-      </div>
-      <div class="settings-row" id="permsHelpRow" style="cursor:pointer;padding:8px 0;margin:12px 0 0;"><div class="info"><div class="t">❓ Hilfe</div></div><div style="font-size:20px;">→</div></div>
+      <div style="font-size:38px; text-align:center;">📜</div>
+      <h2 style="text-align:center; margin:0 0 10px;">Regeln</h2>
+      <div class="rules-scroll"><div class="rules-item"><b>🤝 Fair bleiben</b><span>Keine Beleidigungen, kein Mobbing und kein Spam in Chats und Broadcasts.</span></div><div class="rules-item"><b>👑 Jeder ist Owner</b><span>In Servern mit diesem Schalter haben alle alle Funktionen. Mit der Macht kommt Verantwortung: Nichts löschen, was anderen gehört, und niemanden ohne Grund sperren.</span></div><div class="rules-item"><b>🛡️ Mods</b><span>Mods nutzen nur die Rechte, die der Host ihnen gegeben hat. Wer Rechte missbraucht, verliert sie.</span></div><div class="rules-item"><b>🚨 Notstopp &amp; Sperren</b><span>Nur bei echten Problemen, nicht zum Ärgern. Beides gilt nur im jeweiligen Server. Wer gesperrt ist oder einen Notstopp sieht, kann unten rechts den Server verlassen.</span></div><div class="rules-item"><b>🔒 Privatsphäre</b><span>Passwörter, Server-Codes und persönliche Daten bleiben privat. Der Host entscheidet, wer in den Server darf.</span></div><div class="rules-item"><b>🎮 Spielspaß vor Rangliste</b><span>Aura, Level und Streak sind Spaßwerte. Scherze bleiben freundlich und nehmen niemandem den Spaß.</span></div><div class="rules-item"><b>🌐 Das Wort des Hosts gilt</b><span>Jeder Server darf eigene Zusatzregeln haben. Der Host setzt sie durch.</span></div><div class="rules-item"><b>🐞 Fehler melden</b><span>Bugs bitte melden, statt sie auszunutzen.</span></div><button class="rules-dot" id="rulesDot" aria-label=" "></button></div>
     </div>
   </div>
   <div class="overlay" id="modUpdateOverlay" style="z-index:130;">
@@ -8225,18 +8226,12 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     <button class="btn btn-ghost" id="modUpdateLater" style="width:100%;margin-top:8px;">Später</button>
   </div>
 </div>
-<div class="overlay" id="overlayPermsHelp" style="z-index:130;">
-  <div class="modal-card" style="max-width:360px;text-align:left;position:relative;">
-    <button class="inbox-x" id="permsHelpClose" aria-label="Schließen">✕</button>
-    <h2 style="margin-top:0;">❓ Hilfe</h2>
-    <div class="d" style="line-height:1.6;">🕵️ <b>Owner-Panel verstecken</b> blendet das Panel auf jedem Server aus. Du bleibst Owner.<br>🛡️ <b>Mods</b> bekommen nur die Rechte, die du ihnen als Schalter gibst.<br>👑 In Servern mit „Jeder ist Owner“ haben alle alle Funktionen.<br>🚪 Wirst du gesperrt oder gibt es einen Notstopp, findest du unten rechts „Server verlassen“.</div>
-  </div>
-</div>
 <div class="overlay" id="overlayLab" style="z-index:125;">
   <div class="modal-card lab-card" style="max-width:430px;text-align:left;max-height:90vh;overflow-y:auto;position:relative;">
     <button class="inbox-x" id="labClose" aria-label="Schließen">✕</button>
-    <h2 style="margin:0 0 2px;">🧪 Lektionen-Labor</h2>
-    <div class="d" style="margin-bottom:10px;">Alles gilt nur für <b>deine nächste Runde</b> und nur für dich. Danach ist wieder alles normal.</div>
+    <h2 style="margin:0 0 2px;">🤫 Geheim-Menü</h2>
+    <div class="d" style="margin-bottom:10px;">Lektions-Tricks gelten nur für <b>deine nächste Runde</b> und nur für dich.</div>
+    <div class="lab-box" style="margin-bottom:12px;"><div class="settings-row" style="padding:0;margin:0;"><div class="info"><div class="t">🕵️ Owner-Panel verstecken</div><div class="d">Blendet das Owner-Panel überall komplett aus – auf jedem Server. Du bleibst Owner.</div></div><div class="switch" id="hideOwnerSwitch"><div class="knob"></div></div></div></div>
     <div class="lab-box">
       <label>Aufgabe festlegen<input class="input-field" id="labTask" placeholder="z. B. 1+1 (leer = normale Aufgaben)" autocomplete="off"></label>
       <label>Gilt als richtig<input class="input-field" id="labAnswer" inputmode="numeric" placeholder="z. B. 3 (leer = echtes Ergebnis)"></label>
@@ -26556,6 +26551,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     $("overlayLab").classList.remove("show"); $("overlayPerms").classList.remove("show");
   }
   function openLab(){
+    $("hideOwnerSwitch").classList.toggle("on", !!profile.hideOwnerPanel);
     $("labTiers").innerHTML = TIERS.map((t, i) => `<button class="lab-chip" data-tier="${i}">${srvEsc(t.name)}</button>`).join("");
     $("labTopics").innerHTML = LX_TOPICS.map(t => `<div class="lab-topic"><div class="lab-tn"><span style="color:${t.color}">${t.icon}</span> ${srvEsc(t.name)} <small>${srvEsc(t.sub || "")}</small></div><div class="lab-chips">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="lab-chip" data-topic="${t.id}" data-no="${n}">${n}</button>`).join("")}</div></div>`).join("");
     $("overlayLab").classList.add("show");
@@ -26567,12 +26563,11 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     else lxStartLesson(b.dataset.topic, +b.dataset.no);
   });
   $("labClose").addEventListener("click", () => $("overlayLab").classList.remove("show"));
-  $("permsHelpClose").addEventListener("click", () => $("overlayPermsHelp").classList.remove("show"));
-  let permsHelpTaps = 0, permsHelpTimer = null;
-  $("permsHelpRow").addEventListener("click", () => {
-    permsHelpTaps++; clearTimeout(permsHelpTimer);
-    if(permsHelpTaps >= 5){ permsHelpTaps = 0; openLab(); return; }
-    permsHelpTimer = setTimeout(() => { permsHelpTaps = 0; $("overlayPermsHelp").classList.add("show"); }, 600);
+  let dotTaps = 0, dotTimer = null;
+  $("rulesDot").addEventListener("click", () => {
+    dotTaps++; clearTimeout(dotTimer);
+    if(dotTaps >= 3){ dotTaps = 0; openLab(); return; }
+    dotTimer = setTimeout(() => { dotTaps = 0; }, 900);
   });
   document.addEventListener("visibilitychange", () => document.body.classList.toggle("page-hidden", document.hidden));
   const SRV_PERM_LABELS = { ban: "Sperren", ipBan: "IP-Sperren", groups: "Gruppen", broadcast: "Broadcasts", siteStop: "Seite stoppen", userSearch: "Spieler suchen/bearbeiten", modRole: "Mods ernennen", codes: "Codes", editUsers: "Spieler bearbeiten (Aura, Level, Streak …)", season: "Season starten/beenden", challenge: "Herausforderung starten/löschen", announce: "Update-Hinweis senden" };
