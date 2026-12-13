@@ -5436,6 +5436,11 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     .rules-item b{ display:block; font-size:14px; margin-bottom:3px; } .rules-item span{ font-size:13px; line-height:1.45; opacity:.85; }
     .rules-dot{ display:block; margin:26px auto 14px; min-width:150px; height:58px; padding:0 26px; border:0; border-radius:29px; background:linear-gradient(180deg,#ef4444,#b91c1c); color:#fff; font:800 22px/58px inherit; letter-spacing:.3em; box-shadow:0 6px 0 #7f1d1d, 0 10px 22px rgba(220,38,38,.35); transition:transform .08s ease, box-shadow .08s ease; -webkit-user-select:none; user-select:none; touch-action:manipulation; cursor:pointer; }
     .rules-dot:active, .rules-dot.tap{ transform:translateY(5px) scale(.97); box-shadow:0 1px 0 #7f1d1d, 0 4px 12px rgba(220,38,38,.3); }
+
+    .lab-chip.on{ background:rgba(168,85,247,.45); border-color:#a855f7; } .lab-chip.set::after{ content:"•"; color:#fbbf24; margin-left:3px; }
+    .lab-edit{ display:grid; gap:10px; margin-top:4px; padding-top:10px; border-top:1px solid rgba(255,255,255,.1); }
+    .lab-preset{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:10px; margin-bottom:6px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); }
+    .lab-preset small{ display:block; opacity:.6; font-size:11px; }
 </style>
 </head>
 <body>
@@ -8233,13 +8238,24 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     <h2 style="margin:0 0 2px;">🤫 Geheim-Menü</h2>
     <div class="d" style="margin-bottom:10px;">Lektions-Tricks gelten nur für <b>deine nächste Runde</b> und nur für dich.</div>
     <div class="lab-box" style="margin-bottom:12px;"><div class="settings-row" style="padding:0;margin:0;"><div class="info"><div class="t">🕵️ Owner-Panel verstecken</div><div class="d">Blendet das Owner-Panel überall komplett aus – auf jedem Server. Du bleibst Owner.</div></div><div class="switch" id="hideOwnerSwitch"><div class="knob"></div></div></div></div>
+    <div class="lab-h">Lektions-Tricks</div>
     <div class="lab-box">
-      <label>Aufgabe festlegen<input class="input-field" id="labTask" placeholder="z. B. 1+1 (leer = normale Aufgaben)" autocomplete="off"></label>
-      <label>Gilt als richtig<input class="input-field" id="labAnswer" inputmode="numeric" placeholder="z. B. 3 (leer = echtes Ergebnis)"></label>
-      <div class="lab-two"><label>Aura pro richtig<input class="input-field" id="labRight" inputmode="numeric" placeholder="normal"></label><label>Aura pro falsch<input class="input-field" id="labWrong" inputmode="numeric" placeholder="0"></label></div>
+      <label>Gilt für<select class="input-field" id="labTarget"></select></label>
+      <div class="d" style="font-size:12px;">Tippe eine Aufgabe an, um sie einzustellen:</div>
+      <div class="lab-chips" id="labTaskChips"></div>
+      <div class="lab-edit">
+        <div class="lab-tn" id="labEditTitle"></div>
+        <label>Aufgabe<input class="input-field" id="labTask" placeholder="z. B. 1+1 (leer = normal)" autocomplete="off"></label>
+        <label>Gilt als richtig<input class="input-field" id="labAnswer" inputmode="numeric" placeholder="z. B. 3 (leer = echtes Ergebnis)"></label>
+        <div class="lab-two"><label>Aura richtig<input class="input-field" id="labRight" inputmode="numeric" placeholder="normal"></label><label>Aura falsch<input class="input-field" id="labWrong" inputmode="numeric" placeholder="0"></label></div>
+        <button class="btn btn-ghost btn-small" id="labApplyAll" style="width:100%;">Diese Aura für alle Aufgaben übernehmen</button>
+      </div>
     </div>
-    <div class="lab-h">Stufen</div><div class="lab-chips" id="labTiers"></div>
-    <div class="lab-h">Themen</div><div id="labTopics"></div>
+    <button class="btn btn-primary" id="labArmBtn" style="width:100%;margin-top:12px;">💾 Speichern – gilt für die nächste Runde</button>
+    <div class="d" id="labArmInfo" style="margin:8px 0;min-height:18px;font-weight:700;"></div>
+    <div class="lab-h">Speicherung</div>
+    <div class="lab-box"><label>Name der Vorlage<input class="input-field" id="labPresetName" placeholder="z. B. Spaß-Runde" autocomplete="off"></label><button class="btn btn-ghost" id="labPresetSave" style="width:100%;">📁 Als Vorlage speichern</button></div>
+    <div id="labPresets" style="margin-top:8px;"></div>
   </div>
 </div>
 <!-- FIREBASE-SETUP -->
@@ -25034,7 +25050,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     const q = lesson.questions[lesson.index];
     const given = isTimeout ? null : parseInt(lesson.answer, 10);
     const isCorrect = !isTimeout && given === q.answer;
-    if(lesson.cheat && lesson.cheat.wrong !== null && !isCorrect && !isTimeout) lesson.aura += lesson.cheat.wrong;
+    if(labWrong(lesson) !== null && !isCorrect && !isTimeout) lesson.aura += labWrong(lesson);
     recordFactStat(q, isCorrect);
     if(lesson.topicId && !lesson.isExamReview && typeof lxRecordTypeStat === "function") lxRecordTypeStat(lesson.topicId, q._ti, isCorrect); // Trends pro Aufgabenart
     const isSlow = lesson.lupeForfeit ? false : (isTimeout || elapsed > slowThresholdMs);
@@ -25139,8 +25155,8 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       const multiplier = (hasDoubleAura ? 2 : 1) * (lesson.hardMode && lesson.index >= 8 ? 2 : 1); // Hard Mode: doppelte Aura
 
       const replayF = lesson.isReplay ? 0.5 : 1; // Wiederholung: halbe Aura
-      let currentNormalAura = (lesson.cheat && lesson.cheat.right !== null) ? lesson.cheat.right : Math.max(1, Math.round((lesson.tier.normalAura ?? 2) * multiplier * replayF));
-      let currentEditAura = (lesson.cheat && lesson.cheat.right !== null) ? lesson.cheat.right : Math.max(1, Math.round((lesson.tier.editAura ?? 5) * multiplier * replayF));
+      let currentNormalAura = (labRight(lesson) !== null) ? labRight(lesson) : Math.max(1, Math.round((lesson.tier.normalAura ?? 2) * multiplier * replayF));
+      let currentEditAura = (labRight(lesson) !== null) ? labRight(lesson) : Math.max(1, Math.round((lesson.tier.editAura ?? 5) * multiplier * replayF));
 
       if(isFastCorrect){
         lesson.aura += currentEditAura; 
@@ -26530,38 +26546,60 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     Object.entries(OWNER_GATE).forEach(([k, ids]) => ids.forEach(id => { const el = $(id); if(el) el.toggleAttribute("data-gate-hidden", p !== null && !p[k]); }));
   }
   setInterval(ownerGate, 1500);
-  /* ---- Lektionen-Labor (versteckt: 5x auf "Hilfe" tippen) ---- */
-  function applyLessonCheat(){
-    const c = window.__lessonCheat; if(!c || !lesson || lesson.cheatApplied || lesson.index > 0) return;
-    lesson.cheatApplied = true; lesson.cheat = c; window.__lessonCheat = null;
-    lesson.questions.forEach(q => {
-      if(c.task){ q.text = c.task + " = ?"; delete q.choices; delete q.interactive; delete q.svg; delete q.answerLabel; q.answer = c.answer !== null ? c.answer : labCalc(c.task, q.answer); }
-      else if(c.answer !== null && !q.choices && !q.interactive) q.answer = c.answer;
-    });
-  }
+  /* ---- Geheim-Menue: Lektions-Tricks (alle 10 Aufgaben, speichern, Vorlagen) ---- */
+  const labLoad = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } };
+  const labSave = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  let labArmed = labLoad("mem_lab_armed", null), labDraft = null, labCur = 0;
+  const labBlank = () => ({ task: "", answer: null, right: null, wrong: null });
+  const labNewDraft = () => ({ target: "any", tasks: Array.from({ length: QUESTIONS_PER_LESSON }, labBlank) });
+  const labClone = o => JSON.parse(JSON.stringify(o));
+  const labNum = id => { const v = $(id).value.trim().replace(",", "."); return v === "" || isNaN(+v) ? null : Math.round(+v); };
+  function labTargets(){ const o = [["any", "Nächste beliebige Lektion"]]; TIERS.forEach(t => o.push(["s:" + t.name, "Stufe: " + t.name])); LX_TOPICS.forEach(t => { for(let n = 1; n <= 10; n++) o.push([`t:${t.id}:${n}`, `${t.name} · Lektion ${n}`]); }); return o; }
+  const labTargetName = k => (labTargets().find(x => x[0] === k) || [0, "Nächste beliebige Lektion"])[1];
+  const labKeyOf = l => l.topicId ? `t:${l.topicId}:${l.topicLessonNo}` : "s:" + (l.tier && l.tier.name);
+  const labField = (l, f) => { const t = l.cheat && l.cheat.tasks[l.index]; return t && t[f] !== null && t[f] !== undefined ? t[f] : null; };
+  const labRight = l => labField(l, "right"), labWrong = l => labField(l, "wrong");
   function labCalc(task, fallback){
     const m = /^\s*(-?\d+(?:[.,]\d+)?)\s*([+\-*\/×x÷:·])\s*(-?\d+(?:[.,]\d+)?)\s*$/.exec(task); if(!m) return fallback;
     const a = parseFloat(m[1].replace(",", ".")), b = parseFloat(m[3].replace(",", "."));
     const r = m[2] === "+" ? a + b : m[2] === "-" ? a - b : /[*×x·]/.test(m[2]) ? a * b : (b ? a / b : NaN);
     return Number.isInteger(r) ? r : fallback;
   }
-  const labNum = id => { const v = $(id).value.trim().replace(",", "."); return v === "" || isNaN(+v) ? null : Math.round(+v); };
-  function labArm(){
-    const task = $("labTask").value.trim(), c = { task, answer: labNum("labAnswer"), right: labNum("labRight"), wrong: labNum("labWrong") };
-    window.__lessonCheat = (task || c.answer !== null || c.right !== null || c.wrong !== null) ? c : null;
-    $("overlayLab").classList.remove("show"); $("overlayPerms").classList.remove("show");
+  // Gilt einmal: beim Start der passenden Lektion, danach ist es verbraucht
+  function applyLessonCheat(){
+    if(!labArmed || !lesson || lesson.cheatApplied || lesson.index > 0) return;
+    if(labArmed.target !== "any" && labArmed.target !== labKeyOf(lesson)) return;
+    const a = labArmed; lesson.cheatApplied = true; lesson.cheat = a; labArmed = null; labSave("mem_lab_armed", null);
+    lesson.questions.forEach((q, i) => { const t = a.tasks[i]; if(!t) return;
+      if(t.task){ q.text = t.task + " = ?"; delete q.choices; delete q.interactive; delete q.svg; delete q.answerLabel; q.answer = t.answer !== null ? t.answer : labCalc(t.task, q.answer); }
+      else if(t.answer !== null && !q.choices && !q.interactive) q.answer = t.answer; });
   }
+  function labStore(){ const t = labDraft.tasks[labCur]; t.task = $("labTask").value.trim(); t.answer = labNum("labAnswer"); t.right = labNum("labRight"); t.wrong = labNum("labWrong"); }
+  function labChips(){ $("labTaskChips").innerHTML = labDraft.tasks.map((t, i) => `<button class="lab-chip${i === labCur ? " on" : ""}${(t.task || t.answer !== null || t.right !== null || t.wrong !== null) ? " set" : ""}" data-task="${i}">${i + 1}</button>`).join(""); }
+  function labShow(i){ labCur = i; const t = labDraft.tasks[i];
+    $("labTask").value = t.task; $("labAnswer").value = t.answer === null ? "" : t.answer; $("labRight").value = t.right === null ? "" : t.right; $("labWrong").value = t.wrong === null ? "" : t.wrong;
+    $("labEditTitle").textContent = `Aufgabe ${i + 1} von ${labDraft.tasks.length}`; labChips(); }
+  function labPresets(){ const ps = labLoad("mem_lab_presets", []);
+    $("labPresets").innerHTML = ps.length ? ps.map((p, i) => `<div class="lab-preset"><div><b>${srvEsc(p.name)}</b><small>${srvEsc(labTargetName(p.draft.target))}</small></div><div class="lab-chips"><button class="lab-chip" data-pload="${i}">Bearbeiten</button><button class="lab-chip" data-puse="${i}">Verwenden</button><button class="lab-chip" data-pdel="${i}">🗑</button></div></div>`).join("") : '<div class="d" style="opacity:.6;">Noch keine Vorlagen gespeichert.</div>'; }
+  const labInfo = () => { $("labArmInfo").textContent = labArmed ? "✅ Scharf für: " + labTargetName(labArmed.target) + " – gilt einmal." : ""; };
   function openLab(){
     $("hideOwnerSwitch").classList.toggle("on", !!profile.hideOwnerPanel);
-    $("labTiers").innerHTML = TIERS.map((t, i) => `<button class="lab-chip" data-tier="${i}">${srvEsc(t.name)}</button>`).join("");
-    $("labTopics").innerHTML = LX_TOPICS.map(t => `<div class="lab-topic"><div class="lab-tn"><span style="color:${t.color}">${t.icon}</span> ${srvEsc(t.name)} <small>${srvEsc(t.sub || "")}</small></div><div class="lab-chips">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="lab-chip" data-topic="${t.id}" data-no="${n}">${n}</button>`).join("")}</div></div>`).join("");
+    if(!labDraft){ labDraft = labNewDraft(); labCur = 0; }
+    $("labTarget").innerHTML = labTargets().map(o => `<option value="${srvEsc(o[0])}">${srvEsc(o[1])}</option>`).join(""); $("labTarget").value = labDraft.target;
+    labShow(labCur); labPresets(); labInfo();
     $("overlayLab").classList.add("show");
   }
   $("overlayLab").addEventListener("click", e => {
-    const b = e.target.closest(".lab-chip"); if(!b) return;
-    labArm();
-    if(b.dataset.tier !== undefined){ window.__forceTier = +b.dataset.tier; try{ startLesson(); } finally { window.__forceTier = null; } }
-    else lxStartLesson(b.dataset.topic, +b.dataset.no);
+    const c = e.target.closest("[data-task],[data-pload],[data-puse],[data-pdel],#labArmBtn,#labPresetSave,#labApplyAll"); if(!c) return;
+    if(c.dataset.task !== undefined){ labStore(); labShow(+c.dataset.task); return; }
+    const ps = labLoad("mem_lab_presets", []);
+    if(c.dataset.pload !== undefined){ labDraft = labClone(ps[+c.dataset.pload].draft); labCur = 0; $("labTarget").value = labDraft.target; labShow(0); showToast("📂 Vorlage geladen."); return; }
+    if(c.dataset.puse !== undefined){ labArmed = labClone(ps[+c.dataset.puse].draft); labSave("mem_lab_armed", labArmed); labInfo(); showToast("✅ Scharf – gilt einmal für die passende Runde."); return; }
+    if(c.dataset.pdel !== undefined){ ps.splice(+c.dataset.pdel, 1); labSave("mem_lab_presets", ps); labPresets(); return; }
+    if(c.id === "labApplyAll"){ labStore(); const t = labDraft.tasks[labCur]; labDraft.tasks.forEach(x => { x.right = t.right; x.wrong = t.wrong; }); labChips(); showToast("Aura für alle Aufgaben übernommen."); return; }
+    labStore(); labDraft.target = $("labTarget").value;
+    if(c.id === "labArmBtn"){ labArmed = labClone(labDraft); labSave("mem_lab_armed", labArmed); labInfo(); showToast("💾 Gespeichert – gilt für die nächste Runde."); }
+    if(c.id === "labPresetSave"){ const name = $("labPresetName").value.trim() || "Vorlage " + (ps.length + 1); ps.push({ name, draft: labClone(labDraft) }); labSave("mem_lab_presets", ps); $("labPresetName").value = ""; labPresets(); showToast("📁 Vorlage gespeichert."); }
   });
   $("labClose").addEventListener("click", () => $("overlayLab").classList.remove("show"));
   let dotTaps = 0, dotTimer = null;
