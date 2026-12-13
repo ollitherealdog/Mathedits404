@@ -8245,7 +8245,8 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       <div class="lab-chips" id="labTaskChips"></div>
       <div class="lab-edit">
         <div class="lab-tn" id="labEditTitle"></div>
-        <label>Aufgabe<input class="input-field" id="labTask" placeholder="z. B. 1+1 (leer = normal)" autocomplete="off"></label>
+        <label>Aufgabe / Satz<input class="input-field" id="labTask" placeholder="z. B. 1+1 oder ein ganzer Satz (leer = normal)" autocomplete="off"></label>
+        <label>Untersatz (kleine Zeile oben)<input class="input-field" id="labSub" placeholder="z. B. Level 1 (leer = normal)" autocomplete="off"></label>
         <label>Gilt als richtig<input class="input-field" id="labAnswer" inputmode="numeric" placeholder="z. B. 3 (leer = echtes Ergebnis)"></label>
         <div class="lab-two"><label>Aura richtig<input class="input-field" id="labRight" inputmode="numeric" placeholder="normal"></label><label>Aura falsch<input class="input-field" id="labWrong" inputmode="numeric" placeholder="0"></label></div>
         <button class="btn btn-ghost btn-small" id="labApplyAll" style="width:100%;">Diese Aura für alle Aufgaben übernehmen</button>
@@ -24747,7 +24748,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     lesson.answer = "";
     lesson.locked = false;
     const q = lesson.questions[lesson.index];
-    $("qTier").textContent = lesson.tier.name;
+    $("qTier").textContent = (lesson.cheat && lesson.cheat.tasks[lesson.index] && lesson.cheat.tasks[lesson.index].sub) || lesson.tier.name;
     $("qText").textContent = q.text;
     if(typeof lxRenderQuestionExtras === "function") lxRenderQuestionExtras(q); // LEKTIONEN-SYSTEM: Grafik / Auswahl
     $("progressFill").style.width = (lesson.index / QUESTIONS_PER_LESSON * 100) + "%";
@@ -26550,11 +26551,11 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   const labLoad = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } };
   const labSave = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
   let labArmed = labLoad("mem_lab_armed", null), labDraft = null, labCur = 0;
-  const labBlank = () => ({ task: "", answer: null, right: null, wrong: null });
+  const labBlank = () => ({ task: "", sub: "", answer: null, right: null, wrong: null });
   const labNewDraft = () => ({ target: "any", tasks: Array.from({ length: QUESTIONS_PER_LESSON }, labBlank) });
   const labClone = o => JSON.parse(JSON.stringify(o));
   const labNum = id => { const v = $(id).value.trim().replace(",", "."); return v === "" || isNaN(+v) ? null : Math.round(+v); };
-  function labTargets(){ const o = [["any", "Nächste beliebige Lektion"]]; TIERS.forEach(t => o.push(["s:" + t.name, "Stufe: " + t.name])); LX_TOPICS.forEach(t => { for(let n = 1; n <= 10; n++) o.push([`t:${t.id}:${n}`, `${t.name} · Lektion ${n}`]); }); return o; }
+  function labTargets(){ const o = [["any", "Nächste beliebige Lektion"]]; TIERS.forEach(t => o.push(["s:" + t.name, t.name])); LX_TOPICS.forEach(t => { for(let n = 1; n <= LX_LESSONS_PER_TOPIC; n++) o.push([`t:${t.id}:${n}`, `${t.name} · Lektion ${n}`]); }); return o; }
   const labTargetName = k => (labTargets().find(x => x[0] === k) || [0, "Nächste beliebige Lektion"])[1];
   const labKeyOf = l => l.topicId ? `t:${l.topicId}:${l.topicLessonNo}` : "s:" + (l.tier && l.tier.name);
   const labField = (l, f) => { const t = l.cheat && l.cheat.tasks[l.index]; return t && t[f] !== null && t[f] !== undefined ? t[f] : null; };
@@ -26571,13 +26572,13 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     if(labArmed.target !== "any" && labArmed.target !== labKeyOf(lesson)) return;
     const a = labArmed; lesson.cheatApplied = true; lesson.cheat = a; labArmed = null; labSave("mem_lab_armed", null);
     lesson.questions.forEach((q, i) => { const t = a.tasks[i]; if(!t) return;
-      if(t.task){ q.text = t.task + " = ?"; delete q.choices; delete q.interactive; delete q.svg; delete q.answerLabel; q.answer = t.answer !== null ? t.answer : labCalc(t.task, q.answer); }
+      if(t.task){ q.text = /^\s*-?\d+(?:[.,]\d+)?\s*[+\-*\/×x÷:·]\s*-?\d+(?:[.,]\d+)?\s*$/.test(t.task) ? t.task + " = ?" : t.task; delete q.choices; delete q.interactive; delete q.svg; delete q.answerLabel; q.answer = t.answer !== null ? t.answer : labCalc(t.task, q.answer); }
       else if(t.answer !== null && !q.choices && !q.interactive) q.answer = t.answer; });
   }
-  function labStore(){ const t = labDraft.tasks[labCur]; t.task = $("labTask").value.trim(); t.answer = labNum("labAnswer"); t.right = labNum("labRight"); t.wrong = labNum("labWrong"); }
-  function labChips(){ $("labTaskChips").innerHTML = labDraft.tasks.map((t, i) => `<button class="lab-chip${i === labCur ? " on" : ""}${(t.task || t.answer !== null || t.right !== null || t.wrong !== null) ? " set" : ""}" data-task="${i}">${i + 1}</button>`).join(""); }
+  function labStore(){ const t = labDraft.tasks[labCur]; t.task = $("labTask").value.trim(); t.sub = $("labSub").value.trim(); t.answer = labNum("labAnswer"); t.right = labNum("labRight"); t.wrong = labNum("labWrong"); }
+  function labChips(){ $("labTaskChips").innerHTML = labDraft.tasks.map((t, i) => `<button class="lab-chip${i === labCur ? " on" : ""}${(t.task || t.sub || t.answer !== null || t.right !== null || t.wrong !== null) ? " set" : ""}" data-task="${i}">${i + 1}</button>`).join(""); }
   function labShow(i){ labCur = i; const t = labDraft.tasks[i];
-    $("labTask").value = t.task; $("labAnswer").value = t.answer === null ? "" : t.answer; $("labRight").value = t.right === null ? "" : t.right; $("labWrong").value = t.wrong === null ? "" : t.wrong;
+    $("labTask").value = t.task; $("labSub").value = t.sub || ""; $("labAnswer").value = t.answer === null ? "" : t.answer; $("labRight").value = t.right === null ? "" : t.right; $("labWrong").value = t.wrong === null ? "" : t.wrong;
     $("labEditTitle").textContent = `Aufgabe ${i + 1} von ${labDraft.tasks.length}`; labChips(); }
   function labPresets(){ const ps = labLoad("mem_lab_presets", []);
     $("labPresets").innerHTML = ps.length ? ps.map((p, i) => `<div class="lab-preset"><div><b>${srvEsc(p.name)}</b><small>${srvEsc(labTargetName(p.draft.target))}</small></div><div class="lab-chips"><button class="lab-chip" data-pload="${i}">Bearbeiten</button><button class="lab-chip" data-puse="${i}">Verwenden</button><button class="lab-chip" data-pdel="${i}">🗑</button></div></div>`).join("") : '<div class="d" style="opacity:.6;">Noch keine Vorlagen gespeichert.</div>'; }
@@ -26585,7 +26586,12 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   function openLab(){
     $("hideOwnerSwitch").classList.toggle("on", !!profile.hideOwnerPanel);
     if(!labDraft){ labDraft = labNewDraft(); labCur = 0; }
-    $("labTarget").innerHTML = labTargets().map(o => `<option value="${srvEsc(o[0])}">${srvEsc(o[1])}</option>`).join(""); $("labTarget").value = labDraft.target;
+    let tgt = "", grp = null;
+    labTargets().forEach(o => { const g = o[0] === "any" ? "" : o[0].startsWith("s:") ? `Level (${TIERS.length})` : o[1].split(" · ")[0] + ` (${LX_LESSONS_PER_TOPIC} Lektionen)`;
+      if(g !== grp){ if(grp) tgt += "</optgroup>"; if(g) tgt += `<optgroup label="${srvEsc(g)}">`; grp = g; }
+      tgt += `<option value="${srvEsc(o[0])}">${srvEsc(o[1])}</option>`; });
+    if(grp) tgt += "</optgroup>";
+    $("labTarget").innerHTML = tgt; $("labTarget").value = labDraft.target;
     labShow(labCur); labPresets(); labInfo();
     $("overlayLab").classList.add("show");
   }
