@@ -5434,7 +5434,8 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
     .rules-scroll{ overflow-y:auto; max-height:62vh; padding-right:4px; -webkit-overflow-scrolling:touch; }
     .rules-item{ display:block; padding:11px 12px; margin-bottom:8px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); }
     .rules-item b{ display:block; font-size:14px; margin-bottom:3px; } .rules-item span{ font-size:13px; line-height:1.45; opacity:.85; }
-    .rules-dot{ display:block; margin:22px auto 10px; width:14px; height:14px; padding:0; border:0; border-radius:50%; background:#dc2626; opacity:.8; }
+    .rules-dot{ display:block; margin:26px auto 14px; min-width:150px; height:58px; padding:0 26px; border:0; border-radius:29px; background:linear-gradient(180deg,#ef4444,#b91c1c); color:#fff; font:800 22px/58px inherit; letter-spacing:.3em; box-shadow:0 6px 0 #7f1d1d, 0 10px 22px rgba(220,38,38,.35); transition:transform .08s ease, box-shadow .08s ease; -webkit-user-select:none; user-select:none; touch-action:manipulation; cursor:pointer; }
+    .rules-dot:active, .rules-dot.tap{ transform:translateY(5px) scale(.97); box-shadow:0 1px 0 #7f1d1d, 0 4px 12px rgba(220,38,38,.3); }
 </style>
 </head>
 <body>
@@ -8215,7 +8216,7 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
       <button class="inbox-x" id="permsClose" aria-label="Schließen">✕</button>
       <div style="font-size:38px; text-align:center;">📜</div>
       <h2 style="text-align:center; margin:0 0 10px;">Regeln</h2>
-      <div class="rules-scroll"><div class="rules-item"><b>🤝 Fair bleiben</b><span>Keine Beleidigungen, kein Mobbing und kein Spam in Chats und Broadcasts.</span></div><div class="rules-item"><b>👑 Jeder ist Owner</b><span>In Servern mit diesem Schalter haben alle alle Funktionen. Mit der Macht kommt Verantwortung: Nichts löschen, was anderen gehört, und niemanden ohne Grund sperren.</span></div><div class="rules-item"><b>🛡️ Mods</b><span>Mods nutzen nur die Rechte, die der Host ihnen gegeben hat. Wer Rechte missbraucht, verliert sie.</span></div><div class="rules-item"><b>🚨 Notstopp &amp; Sperren</b><span>Nur bei echten Problemen, nicht zum Ärgern. Beides gilt nur im jeweiligen Server. Wer gesperrt ist oder einen Notstopp sieht, kann unten rechts den Server verlassen.</span></div><div class="rules-item"><b>🔒 Privatsphäre</b><span>Passwörter, Server-Codes und persönliche Daten bleiben privat. Der Host entscheidet, wer in den Server darf.</span></div><div class="rules-item"><b>🎮 Spielspaß vor Rangliste</b><span>Aura, Level und Streak sind Spaßwerte. Scherze bleiben freundlich und nehmen niemandem den Spaß.</span></div><div class="rules-item"><b>🌐 Das Wort des Hosts gilt</b><span>Jeder Server darf eigene Zusatzregeln haben. Der Host setzt sie durch.</span></div><div class="rules-item"><b>🐞 Fehler melden</b><span>Bugs bitte melden, statt sie auszunutzen.</span></div><button class="rules-dot" id="rulesDot" aria-label=" "></button></div>
+      <div class="rules-scroll"><div class="rules-item"><b>🤝 Fair bleiben</b><span>Keine Beleidigungen, kein Mobbing und kein Spam in Chats und Broadcasts.</span></div><div class="rules-item"><b>👑 Jeder ist Owner</b><span>In Servern mit diesem Schalter haben alle alle Funktionen. Mit der Macht kommt Verantwortung: Nichts löschen, was anderen gehört, und niemanden ohne Grund sperren.</span></div><div class="rules-item"><b>🛡️ Mods</b><span>Mods nutzen nur die Rechte, die der Host ihnen gegeben hat. Wer Rechte missbraucht, verliert sie.</span></div><div class="rules-item"><b>🚨 Notstopp &amp; Sperren</b><span>Nur bei echten Problemen, nicht zum Ärgern. Beides gilt nur im jeweiligen Server. Wer gesperrt ist oder einen Notstopp sieht, kann unten rechts den Server verlassen.</span></div><div class="rules-item"><b>🔒 Privatsphäre</b><span>Passwörter, Server-Codes und persönliche Daten bleiben privat. Der Host entscheidet, wer in den Server darf.</span></div><div class="rules-item"><b>🎮 Spielspaß vor Rangliste</b><span>Aura, Level und Streak sind Spaßwerte. Scherze bleiben freundlich und nehmen niemandem den Spaß.</span></div><div class="rules-item"><b>🌐 Das Wort des Hosts gilt</b><span>Jeder Server darf eigene Zusatzregeln haben. Der Host setzt sie durch.</span></div><div class="rules-item"><b>🐞 Fehler melden</b><span>Bugs bitte melden, statt sie auszunutzen.</span></div><button class="rules-dot" id="rulesDot" aria-label="Geheim">○○○</button></div>
     </div>
   </div>
   <div class="overlay" id="modUpdateOverlay" style="z-index:130;">
@@ -26565,9 +26566,12 @@ body.is-android.layout-nova .overlay{ backdrop-filter:none; -webkit-backdrop-fil
   $("labClose").addEventListener("click", () => $("overlayLab").classList.remove("show"));
   let dotTaps = 0, dotTimer = null;
   $("rulesDot").addEventListener("click", () => {
-    dotTaps++; clearTimeout(dotTimer);
-    if(dotTaps >= 3){ dotTaps = 0; openLab(); return; }
-    dotTimer = setTimeout(() => { dotTaps = 0; }, 900);
+    const b = $("rulesDot"); dotTaps++; clearTimeout(dotTimer);
+    b.classList.add("tap"); setTimeout(() => b.classList.remove("tap"), 110);
+    try{ triggerHaptic(20); }catch(e){}
+    b.textContent = "●".repeat(Math.min(dotTaps, 3)) + "○".repeat(Math.max(0, 3 - dotTaps));
+    if(dotTaps >= 3){ dotTaps = 0; setTimeout(() => { b.textContent = "○○○"; }, 400); openLab(); return; }
+    dotTimer = setTimeout(() => { dotTaps = 0; b.textContent = "○○○"; }, 1500);
   });
   document.addEventListener("visibilitychange", () => document.body.classList.toggle("page-hidden", document.hidden));
   const SRV_PERM_LABELS = { ban: "Sperren", ipBan: "IP-Sperren", groups: "Gruppen", broadcast: "Broadcasts", siteStop: "Seite stoppen", userSearch: "Spieler suchen/bearbeiten", modRole: "Mods ernennen", codes: "Codes", editUsers: "Spieler bearbeiten (Aura, Level, Streak …)", season: "Season starten/beenden", challenge: "Herausforderung starten/löschen", announce: "Update-Hinweis senden" };
